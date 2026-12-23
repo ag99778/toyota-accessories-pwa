@@ -1,0 +1,31 @@
+{
+  "name": "TOYOTA 新車配件查詢系統",
+  "short_name": "TOYOTA 配件",
+  "description": "TOYOTA 業代專用離線版新車用品與配件查詢報價系統（AES-256 加密保護）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F3F4F6",
+  "theme_color": "#EB0A1E",
+  "lang": "zh-Hant-TW",
+  "icons": [
+    {
+      "src": "./icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
