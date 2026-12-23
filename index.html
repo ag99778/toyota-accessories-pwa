@@ -1,0 +1,3221 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="TOYOTA 配件" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#EB0A1E" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<title>TOYOTA 新車配件查詢報價系統（離線版）</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23EB0A1E'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='36' fill='%23FFFFFF'%3ET%3C/text%3E%3C/svg%3E" />
+<meta name="description" content="TOYOTA 業代專用離線版新車用品與配件查詢報價 APP，支援總價優先搭配計算、電子後視鏡 GPS 必搭規則、適用等級查詢與一鍵匯入 Excel 更新。" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    --bg: #F3F4F6;
+    --surface: #FFFFFF;
+    --surface-2: #F8F9FB;
+    --surface-hover: #F1F3F6;
+    --border: #E2E5EC;
+    --border-strong: #CBD2DC;
+    --ink: #14171F;
+    --ink-2: #4B5565;
+    --ink-3: #7A8496;
+    --brand: #EB0A1E;
+    --brand-hover: #C90819;
+    --brand-soft: #FEF1F2;
+    --brand-border: #FAC7CC;
+    --ok-bg: #ECFDF5;
+    --ok-ink: #047857;
+    --ok-border: #A7F3D0;
+    --oe-bg: #FFFBEB;
+    --oe-ink: #B45309;
+    --oe-border: #FDE68A;
+    --pio-bg: #EFF6FF;
+    --pio-ink: #1D4ED8;
+    --pio-border: #BFDBFE;
+    --warn-bg: #FFF7ED;
+    --warn-ink: #C2410C;
+    --warn-border: #FED7AA;
+    --no-bg: #F3F4F6;
+    --no-ink: #6B7280;
+    --no-border: #E5E7EB;
+    --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+    --shadow-md: 0 6px 20px rgba(16, 24, 40, 0.08);
+    --shadow-lg: 0 16px 40px rgba(16, 24, 40, 0.16);
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  body.dark {
+    --bg: #0F1115;
+    --surface: #181B21;
+    --surface-2: #20242C;
+    --surface-hover: #262B35;
+    --border: #2B313D;
+    --border-strong: #3B4354;
+    --ink: #F3F5F8;
+    --ink-2: #B3BCCB;
+    --ink-3: #838E9F;
+    --brand: #F01E31;
+    --brand-hover: #FF3346;
+    --brand-soft: rgba(240, 30, 49, 0.14);
+    --brand-border: rgba(240, 30, 49, 0.35);
+    --ok-bg: rgba(16, 185, 129, 0.14);
+    --ok-ink: #34D399;
+    --ok-border: rgba(16, 185, 129, 0.32);
+    --oe-bg: rgba(245, 158, 11, 0.14);
+    --oe-ink: #FBBF24;
+    --oe-border: rgba(245, 158, 11, 0.32);
+    --pio-bg: rgba(59, 130, 246, 0.15);
+    --pio-ink: #60A5FA;
+    --pio-border: rgba(59, 130, 246, 0.32);
+    --warn-bg: rgba(249, 115, 22, 0.15);
+    --warn-ink: #FB923C;
+    --warn-border: rgba(249, 115, 22, 0.32);
+    --no-bg: #22262F;
+    --no-ink: #8C95A6;
+    --no-border: #323845;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+
+  .num { font-variant-numeric: tabular-nums; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  input { font-family: inherit; }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  .topbar-inner {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--brand);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(235, 10, 30, 0.28);
+  }
+  .brand-text { min-width: 0; }
+  .brand-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--ink-3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .offline-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10B981;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .icon-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); color: var(--ink); }
+  .icon-btn.active { background: var(--brand-soft); border-color: var(--brand-border); color: var(--brand); }
+  .icon-btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .icon-btn.primary:hover { opacity: 0.9; }
+  .btn-label-sm { display: inline; }
+
+  /* Layout */
+  .app-shell {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 14px 16px 96px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 18px;
+    align-items: start;
+  }
+
+  /* Search & Controls */
+  .controls-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 14px;
+  }
+  .search-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .search-box {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-3);
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    height: 42px;
+    padding: 0 36px 0 38px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  }
+  .search-input:focus {
+    border-color: var(--brand);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px var(--brand-soft);
+  }
+  .search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-3);
+    background: var(--surface-hover);
+    font-size: 13px;
+  }
+  .search-clear.visible { display: flex; }
+
+  .quick-hints {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 9px;
+    align-items: center;
+  }
+  .hint-label { font-size: 12px; color: var(--ink-3); margin-right: 2px; }
+  .hint-chip {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--ink-2);
+    transition: all 0.12s;
+  }
+  .hint-chip:hover { border-color: var(--brand-border); color: var(--brand); background: var(--brand-soft); }
+
+  /* Model Strip */
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-3);
+    margin: 12px 0 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .pill-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+  .pill-strip::-webkit-scrollbar { height: 4px; }
+  .pill-strip::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+  .model-pill {
+    flex-shrink: 0;
+    padding: 7px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .model-pill:hover { border-color: var(--border-strong); background: var(--surface-hover); color: var(--ink); }
+  .model-pill.active {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(235, 10, 30, 0.22);
+  }
+  .pill-count {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(128, 128, 128, 0.14);
+    font-weight: 600;
+  }
+  .model-pill.active .pill-count { background: rgba(255, 255, 255, 0.22); color: #fff; }
+
+  /* Grade & Category Bar */
+  .grade-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .grade-chip {
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: all 0.12s;
+  }
+  .grade-chip:hover { border-color: var(--border-strong); color: var(--ink); }
+  .grade-chip.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--surface);
+  }
+
+  .filter-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .cat-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 2px;
+  }
+  .cat-tab {
+    flex-shrink: 0;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: all 0.12s;
+  }
+  .cat-tab.active { background: var(--brand-soft); border-color: var(--brand-border); color: var(--brand); }
+
+  .toggle-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .check-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    font-weight: 600;
+  }
+  .check-pill input { accent-color: var(--brand); margin: 0; }
+
+  /* Results Header */
+  .results-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .results-meta strong { color: var(--ink); }
+
+  /* Accessory Grid */
+  .item-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 11px;
+  }
+  .item-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 14px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    cursor: pointer;
+    position: relative;
+  }
+  .item-card:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-strong);
+  }
+  .item-card.is-inapplicable { opacity: 0.62; }
+  .item-card.in-cart { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand-border), var(--shadow-sm); }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .badge-cat { background: var(--surface-2); color: var(--ink-2); border-color: var(--border); font-weight: 600; }
+  .badge-combo { background: var(--brand-soft); color: var(--brand); border-color: var(--brand-border); }
+  .badge-gps { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+  body.dark .badge-gps { background: rgba(245, 158, 11, 0.18); color: #FCD34D; border-color: rgba(245, 158, 11, 0.35); }
+  .badge-tag { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-border); }
+  .badge-ok { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-border); }
+  .badge-oe { background: var(--oe-bg); color: var(--oe-ink); border-color: var(--oe-border); }
+  .badge-pio { background: var(--pio-bg); color: var(--pio-ink); border-color: var(--pio-border); }
+  .badge-no { background: var(--no-bg); color: var(--no-ink); border-color: var(--no-border); }
+
+  .card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+  .card-partno {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+
+  /* Total-First Price Box */
+  .price-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .price-box.combo-highlight {
+    background: var(--brand-soft);
+    border-color: var(--brand-border);
+  }
+  .price-box-head {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .price-box.combo-highlight .price-box-head { color: var(--brand); }
+  .price-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .price-grid.single-col { grid-template-columns: 1fr; }
+  .price-col-label { font-size: 11.5px; color: var(--ink-3); }
+  .price-val {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .price-val.sales { color: var(--brand); }
+  .price-val.na { font-size: 13px; font-weight: 600; color: var(--ink-3); }
+
+  .card-spec {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.45;
+  }
+
+  .card-footer {
+    margin-top: auto;
+    padding-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .detail-link {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .add-btn {
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--surface);
+    font-size: 12.5px;
+    font-weight: 700;
+    transition: all 0.14s;
+    white-space: nowrap;
+  }
+  .add-btn:hover { background: var(--brand); color: #fff; }
+  .add-btn.added { background: var(--ok-bg); color: var(--ok-ink); border: 1px solid var(--ok-border); }
+
+  /* Right Sticky Quote Panel (Desktop) */
+  .quote-panel {
+    position: sticky;
+    top: 68px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 86px);
+    overflow: hidden;
+  }
+  .quote-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .quote-title { margin: 0; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .quote-summary-banner {
+    padding: 14px 16px;
+    background: var(--brand-soft);
+    border-bottom: 1px solid var(--brand-border);
+  }
+  .quote-body {
+    padding: 12px 16px;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 140px;
+  }
+  .quote-empty {
+    text-align: center;
+    padding: 28px 12px;
+    color: var(--ink-3);
+    font-size: 13px;
+  }
+  .quote-item {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .quote-item:last-child { border-bottom: none; }
+  .quote-item-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .quote-item-name { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+  .quote-item-meta { font-size: 11.5px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .quote-item-prices {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 3px;
+    font-size: 12.5px;
+  }
+  .qty-ctrl {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    overflow: hidden;
+    background: var(--surface-2);
+  }
+  .qty-btn {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+  .qty-btn:hover { background: var(--surface-hover); color: var(--ink); }
+  .qty-val { padding: 0 7px; font-size: 12px; font-weight: 700; }
+
+  .quote-footer {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .copy-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn-solid {
+    height: 38px;
+    border-radius: 9px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 12px;
+    transition: background 0.14s;
+  }
+  .btn-solid:hover { background: var(--brand-hover); }
+  .btn-solid:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-outline {
+    height: 38px;
+    border-radius: 9px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 12px;
+    transition: all 0.14s;
+  }
+  .btn-outline:hover { background: var(--surface-hover); }
+  .btn-outline:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Mobile Floating Quote Bar */
+  .mobile-quote-bar {
+    display: none;
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 45;
+    background: var(--ink);
+    color: var(--surface);
+    border-radius: 14px;
+    padding: 11px 14px;
+    box-shadow: var(--shadow-lg);
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .mqb-btn {
+    background: var(--brand);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(10, 14, 22, 0.56);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 680px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    animation: modalIn 0.16s ease-out;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .modal-head {
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: var(--ink-2);
+    flex-shrink: 0;
+  }
+  .modal-close:hover { background: var(--surface-hover); color: var(--ink); }
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .modal-foot {
+    padding: 13px 18px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* Detail Sections (Total-First Structure) */
+  .block-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--ink-3);
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .total-hero {
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: var(--brand-soft);
+    border: 1.5px solid var(--brand-border);
+  }
+  .total-hero.single {
+    background: var(--surface-2);
+    border-color: var(--border);
+  }
+  .total-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .total-hero-grid.single-col { grid-template-columns: 1fr; }
+  .hero-amount { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+  .hero-amount.sales { color: var(--brand); }
+
+  .callout {
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink-2);
+  }
+  .callout.warn { background: var(--oe-bg); border-color: var(--oe-border); color: var(--oe-ink); }
+  .callout.info { background: var(--pio-bg); border-color: var(--pio-border); color: var(--pio-ink); }
+  .callout.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-ink); }
+
+  .sub-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .sub-table th, .sub-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .sub-table th {
+    background: var(--surface-2);
+    color: var(--ink-3);
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .sub-table tr:last-child td { border-bottom: none; }
+  .sub-table td.right, .sub-table th.right { text-align: right; white-space: nowrap; }
+
+  .grade-matrix {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .gm-pill {
+    padding: 4px 9px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Update Center Styles */
+  .drop-zone {
+    border: 2px dashed var(--border-strong);
+    border-radius: 12px;
+    padding: 24px 16px;
+    text-align: center;
+    background: var(--surface-2);
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .update-tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .utab {
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-2);
+    background: var(--surface-2);
+  }
+  .utab.active { background: var(--ink); color: var(--surface); }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .stat-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .stat-k { font-size: 11.5px; color: var(--ink-3); }
+  .stat-v { font-size: 16px; font-weight: 800; margin-top: 2px; }
+
+  .variant-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .var-btn {
+    padding: 4px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .var-btn.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: var(--surface);
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 90;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .privacy-foot {
+    margin-top: 20px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--ink-3);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Responsive Breakpoints */
+  @media (max-width: 960px) {
+    .app-shell {
+      grid-template-columns: 1fr;
+      padding: 12px 12px 92px;
+    }
+    .quote-panel { display: none; }
+    .mobile-quote-bar { display: flex; }
+  }
+  @media (max-width: 560px) {
+    .topbar-inner { padding: 9px 12px; }
+    .btn-label-sm { display: none; }
+    .icon-btn { padding: 0 9px; }
+    .item-grid { grid-template-columns: 1fr; }
+    .stat-row { grid-template-columns: 1fr; }
+    .copy-btn-row { grid-template-columns: 1fr; }
+    .modal-backdrop { padding: 8px; align-items: flex-end; }
+    .modal-box { max-height: 92vh; border-radius: 16px 16px 12px 12px; }
+    .hero-amount { font-size: 20px; }
+  }
+
+  /* Safe-area support for iPhone notch / home indicator */
+  .topbar { padding-top: env(safe-area-inset-top, 0px); }
+  .mobile-quote-bar { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+
+  /* Lock Screen Overlay */
+  .lock-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .lock-screen.hidden { display: none; }
+  .lock-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px 24px 24px;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+  }
+  .lock-logo {
+    width: 56px;
+    height: 56px;
+    border-radius: 15px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 28px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 18px rgba(235, 10, 30, 0.28);
+  }
+  .lock-title { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+  .lock-sub { margin: 6px 0 18px; font-size: 13px; color: var(--ink-3); }
+  .pass-wrap {
+    position: relative;
+    margin-bottom: 12px;
+  }
+  .pass-input {
+    width: 100%;
+    height: 46px;
+    padding: 0 44px 0 14px;
+    border-radius: 11px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 16px;
+    letter-spacing: 0.04em;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .pass-input:focus {
+    border-color: var(--brand);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px var(--brand-soft);
+  }
+  .pass-eye {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-3);
+    font-size: 16px;
+  }
+  .lock-err {
+    min-height: 20px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--brand);
+    margin: 6px 0 10px;
+  }
+  .lock-meta {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--ink-3);
+    line-height: 1.55;
+  }
+
+  /* iOS Add-to-Home-Screen Tip Banner */
+  .ios-tip {
+    display: none;
+    background: var(--ink);
+    color: var(--surface);
+    font-size: 12.5px;
+    padding: 9px 14px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ios-tip.show { display: flex; }
+  .ios-tip-close {
+    color: inherit;
+    opacity: 0.75;
+    font-size: 16px;
+    padding: 2px 6px;
+  }
+
+</style>
+</head>
+<body>
+
+<!-- AES-256 Passcode Lock Screen -->
+<div id="lock-screen" class="lock-screen">
+  <div class="lock-card">
+    <div class="lock-logo">T</div>
+    <h1 class="lock-title">TOYOTA 新車配件查詢系統</h1>
+    <p class="lock-sub">🔒 營業所內部專用 · AES-256 離線加密保護</p>
+    <form id="unlock-form" autocomplete="on">
+      <div class="pass-wrap">
+        <input id="pass-input" class="pass-input" type="password" placeholder="請輸入營業所通行碼" autocomplete="current-password" required />
+        <button id="btn-toggle-pass" class="pass-eye" type="button" aria-label="顯示或隱藏通行碼">👁️</button>
+      </div>
+      <div id="lock-err" class="lock-err"></div>
+      <button id="btn-unlock" class="btn-solid" type="submit" style="width:100%;height:46px;font-size:15px;">解鎖進入系統</button>
+    </form>
+    <div class="lock-meta" id="lock-meta">
+      只需第一次輸入通行碼，解鎖後手機將自動記住並支援飛航模式離線使用。
+    </div>
+  </div>
+</div>
+
+<!-- iOS Safari Add-to-Home-Screen Guide -->
+<div id="ios-tip" class="ios-tip">
+  <span>📲 <strong>變成桌面獨立 APP：</strong>點 Safari 下方「分享 ⬆️」→「加入主畫面」，之後開飛航模式斷網也能秒開！</span>
+  <button id="btn-close-ios-tip" class="ios-tip-close" type="button" aria-label="關閉提示">✕</button>
+</div>
+
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-wrap">
+      <div class="brand-mark" aria-hidden="true">T</div>
+      <div class="brand-text">
+        <h1 class="brand-title">TOYOTA 新車配件查詢系統</h1>
+        <div class="brand-sub">
+          <span class="offline-dot"></span>
+          <span id="header-status">離線運作中 · 載入中…</span>
+        </div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-client-mode" class="icon-btn" type="button" title="客戶在旁時一鍵隱藏業代價">
+        <span id="client-mode-icon">👁️</span>
+        <span class="btn-label-sm" id="client-mode-label">顯示業代價</span>
+      </button>
+      <button id="btn-update" class="icon-btn primary" type="button" title="匯入新版 Excel 或打包最新離線 APP">
+        <span>🔄</span>
+        <span class="btn-label-sm">更新資料</span>
+      </button>
+      <button id="btn-lock-app" class="icon-btn" type="button" title="登出並鎖定系統" aria-label="鎖定系統">
+        <span>🔒</span>
+      </button>
+      <button id="btn-theme" class="icon-btn" type="button" title="切換淺色 / 深色模式" aria-label="切換深淺模式">
+        <span id="theme-icon">🌙</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="app-shell">
+  <section class="main-col">
+    <div class="controls-card">
+      <div class="search-row">
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search-input" class="search-input" type="text" placeholder="搜尋車型、配件、件號（例：CC 環景、YC 導航、RAV4 EM、HUD）" autocomplete="off" />
+          <button id="search-clear" class="search-clear" type="button" aria-label="清除搜尋">✕</button>
+        </div>
+      </div>
+      <div class="quick-hints">
+        <span class="hint-label">常用快搜：</span>
+        <button class="hint-chip" data-q="電子後視鏡">電子後視鏡 / EM</button>
+        <button class="hint-chip" data-q="環景">環景 PVM</button>
+        <button class="hint-chip" data-q="導航">智聯導航</button>
+        <button class="hint-chip" data-q="HUD">抬頭顯示 HUD</button>
+        <button class="hint-chip" data-q="行車紀錄器">行車紀錄器</button>
+        <button class="hint-chip" data-q="重低音">JBL 重低音</button>
+        <button class="hint-chip" data-q="電控">安全電控</button>
+      </div>
+
+      <div class="section-label">
+        <span>選擇車型（支援簡稱：CC / YC / CS / TA / TAV / BZ / 阿法 / 皇冠）</span>
+        <span id="model-updated-label" class="num"></span>
+      </div>
+      <div id="model-strip" class="pill-strip"></div>
+
+      <div id="grade-bar" class="grade-bar" style="display:none;"></div>
+    </div>
+
+    <div class="filter-toolbar">
+      <div id="cat-tabs" class="cat-tabs"></div>
+      <div class="toggle-wrap">
+        <label class="check-pill" id="only-ok-wrap" style="display:none;">
+          <input type="checkbox" id="chk-only-ok" />
+          <span>只看可安裝</span>
+        </label>
+        <label class="check-pill">
+          <input type="checkbox" id="chk-all-models" />
+          <span>跨全車系搜尋</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="results-meta">
+      <span id="results-count">共 0 項配件</span>
+      <span id="combo-legend">紅色標籤＝含必搭配件／GPS 套件組合總價</span>
+    </div>
+
+    <div id="item-grid" class="item-grid"></div>
+
+    <div class="privacy-foot">
+      <span>🔒 依規範僅收錄「建議售價（含稅）」與「業代價（含稅）」，不儲存任何成本或公司價機密資訊。金額一律四捨五入取整數。</span>
+      <span id="foot-version" class="num"></span>
+    </div>
+  </section>
+
+  <!-- Desktop Sticky Quote Calculator -->
+  <aside class="quote-panel" aria-label="多品項報價單">
+    <div class="quote-header">
+      <h2 class="quote-title">📋 配件報價單 <span id="cart-count-badge" class="badge badge-combo num">0 項</span></h2>
+      <button id="btn-clear-cart" class="icon-btn" type="button" style="height:28px;padding:0 9px;font-size:12px;">清空</button>
+    </div>
+    <div id="quote-summary-desktop" class="quote-summary-banner"></div>
+    <div id="quote-body-desktop" class="quote-body"></div>
+    <div class="quote-footer">
+      <div class="copy-btn-row">
+        <button id="btn-copy-client" class="btn-solid" type="button">複製客戶報價</button>
+        <button id="btn-copy-sales" class="btn-outline" type="button">複製業代明細</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- Mobile Floating Quote Bar -->
+<div id="mobile-quote-bar" class="mobile-quote-bar">
+  <div style="min-width:0;">
+    <div style="font-size:12px;opacity:0.78;" id="mqb-sub">報價單 · 0 項</div>
+    <div style="font-size:15px;font-weight:800;" class="num" id="mqb-total">尚未加入配件</div>
+  </div>
+  <button id="btn-open-mobile-quote" class="mqb-btn" type="button">查看報價單</button>
+</div>
+
+<!-- Detail Modal (Total-First Rule) -->
+<div id="detail-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div style="min-width:0;">
+        <div id="detail-badges" class="card-badges" style="margin-bottom:6px;"></div>
+        <h2 id="detail-title" style="margin:0;font-size:17px;font-weight:800;line-height:1.35;"></h2>
+        <div id="detail-sub" style="font-size:12px;color:var(--ink-3);margin-top:3px;"></div>
+      </div>
+      <button id="btn-close-detail" class="modal-close" type="button" aria-label="關閉">✕</button>
+    </div>
+    <div id="detail-body" class="modal-body"></div>
+    <div class="modal-foot">
+      <div id="detail-foot-note" style="font-size:12px;color:var(--ink-3);"></div>
+      <button id="btn-detail-add" class="btn-solid" type="button">＋ 加入報價單</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile Quote Drawer Modal -->
+<div id="quote-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 class="quote-title">📋 配件報價單 <span id="cart-count-mobile" class="badge badge-combo num">0 項</span></h2>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button id="btn-clear-cart-mobile" class="icon-btn" type="button" style="height:30px;padding:0 10px;font-size:12px;">清空</button>
+        <button id="btn-close-quote" class="modal-close" type="button" aria-label="關閉">✕</button>
+      </div>
+    </div>
+    <div id="quote-summary-mobile" class="quote-summary-banner"></div>
+    <div id="quote-body-mobile" class="modal-body" style="gap:0;padding-top:6px;padding-bottom:6px;"></div>
+    <div class="modal-foot" style="flex-direction:column;align-items:stretch;">
+      <div class="copy-btn-row">
+        <button id="btn-copy-client-m" class="btn-solid" type="button">複製客戶報價</button>
+        <button id="btn-copy-sales-m" class="btn-outline" type="button">複製業代明細</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Offline Update Center Modal -->
+<div id="update-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h2 style="margin:0;font-size:17px;font-weight:800;">🔄 離線資料更新與分發中心</h2>
+        <div style="font-size:12px;color:var(--ink-3);margin-top:2px;">全程離線在本機處理，資料不外流，支援直接匯入新版 Excel (.xlsx)</div>
+      </div>
+      <button id="btn-close-update" class="modal-close" type="button" aria-label="關閉">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="update-stats" class="stat-row"></div>
+
+      <div class="update-tabs">
+        <button class="utab active" data-utab="xlsx" type="button">1. 匯入新版 Excel</button>
+        <button class="utab" data-utab="pack" type="button">2. 加密更新全團隊 / 換密碼</button>
+        <button class="utab" data-utab="backup" type="button">3. 備份 / 還原</button>
+      </div>
+
+      <!-- Tab 1: XLSX Import -->
+      <div id="utab-xlsx" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="callout info">
+          <strong>單機秒速更新：</strong>只要選擇公司最新發布的 <code>TOYOTA新車用品價格總表_業代查詢版.xlsx</code>，本 APP 會以內建離線引擎解析所有車型、儲存格底色（適用等級）、建議售價與業代價（自動排除成本欄位），並永久儲存在這台裝置上。
+        </div>
+        <div id="xlsx-drop" class="drop-zone">
+          <div style="font-size:28px;margin-bottom:6px;">📊</div>
+          <div style="font-weight:700;font-size:14px;">點此選擇或拖曳新版 .xlsx 檔案</div>
+          <div style="font-size:12px;color:var(--ink-3);margin-top:4px;">支援原版「業代查詢版.xlsx」，完全離線解析</div>
+          <input id="xlsx-file-input" type="file" accept=".xlsx" style="display:none;" />
+        </div>
+        <div id="xlsx-preview" style="display:none;"></div>
+      </div>
+
+      <!-- Tab 2: Encrypt & Publish Update / Change Passcode -->
+      <div id="utab-pack" style="display:none;flex-direction:column;gap:12px;">
+        <div class="callout ok">
+          <strong>一人更新，全營業所自動同步：</strong>匯入新版 Excel（或想更換營業所通行碼）後，輸入通行碼並匯出最新加密檔 <code>data.enc.json</code>，覆蓋上傳至 GitHub 專案，所有同事的手機只要有網路就會自動收到最新版！
+        </div>
+        <div>
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:6px;color:var(--ink-2);">設定新加密通行碼（留空則沿用目前通行碼）</label>
+          <input id="reencrypt-pass" class="search-input" type="text" placeholder="例：TY2026#888（建議 8 碼以上英數）" style="padding:0 12px;height:40px;" />
+        </div>
+        <button id="btn-export-enc" class="btn-solid" type="button" style="height:44px;font-size:14px;">
+          🔐 匯出最新加密檔 (data.enc.json)
+        </button>
+        <div style="font-size:12px;color:var(--ink-3);line-height:1.6;">
+          💡 <strong>如何推送給全體同事？</strong><br/>
+          1. 在這裡先匯入最新 <code>.xlsx</code> 價格表並點「套用」。<br/>
+          2. 點上方按鈕下載新的 <code>data.enc.json</code>。<br/>
+          3. 上傳覆蓋 GitHub 專案中的 <code>data.enc.json</code>（或直接請 Antigravity 幫您更新），同事重開 APP 立即同步！
+        </div>
+      </div>
+
+      <!-- Tab 3: Backup / Restore -->
+      <div id="utab-backup" style="display:none;flex-direction:column;gap:12px;">
+        <div class="callout">
+          您也可以僅匯出輕量 JSON 資料檔（約 200 KB）給同事快速匯入，或隨時還原成此 HTML 檔案原本內建的資料版本。
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button id="btn-export-json" class="btn-outline" type="button">⬇️ 匯出資料檔 (.json)</button>
+          <button id="btn-import-json" class="btn-outline" type="button">⬆️ 匯入資料檔 (.json)</button>
+          <input id="json-file-input" type="file" accept=".json" style="display:none;" />
+          <button id="btn-reset-data" class="btn-outline" type="button" style="color:var(--brand);border-color:var(--brand-border);">↩️ 還原內建初始版本</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- Encrypted data loaded from ./data.enc.json and decrypted locally via WebCrypto AES-256-GCM -->
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEY = 'toyota_acc_pwa_db_v1';
+  const SESSION_KEY = 'toyota_acc_pwa_unlocked_v1';
+  const PREF_KEY = 'toyota_acc_pwa_pref_v1';
+  let activePasscode = '';
+
+  const MODEL_ALIASES = {
+    'CAMRY': ['camry', '凱美瑞'],
+    'CROWN CROSSOVER': ['crown', '皇冠', 'crown crossover', '皇冠跨界'],
+    'CROWN SPORT': ['crown', '皇冠', 'crown sport', '皇冠運動'],
+    'RAV4': ['rav4', 'rav', 'r4'],
+    'HILUX': ['hilux', '海力士', '皮卡'],
+    'COROLLA CROSS': ['cc', 'corolla cross', '跨界', '神c'],
+    'ALTIS': ['altis', '神a', 'corolla altis'],
+    'YARIS CROSS': ['yc', 'yaris cross', '小鴨跨界'],
+    'PRIUS': ['prius', 'phev', '普銳斯'],
+    'COROLLA SPORT': ['cs', 'corolla sport', 'auris'],
+    'VIOS': ['vios', '小v'],
+    'TOWN ACE VAN': ['tav', 'town ace van', '箱型', '發財車', '廂車'],
+    'TOWN ACE': ['ta', 'town ace', '貨車', '發財車', '木床', '鐵床'],
+    'BZ4X': ['bz', 'bz4x', '電動車'],
+    'URBAN CRUISER': ['uc', 'urban cruiser'],
+    'SIENNA': ['sienna', '塞納', '神奶'],
+    'GR86': ['86', 'gr86'],
+    'ALPHARD': ['阿法', 'alphard', '阿爾法', '保母車'],
+    'GR YARIS': ['gr yaris', '暴力鴨', '鴨']
+  };
+
+  const SYNONYM_GROUPS = [
+    ['em', 'e-mirror', 'mirror plus', '電子後視鏡', '後視鏡'],
+    ['pvm', '環景', '全景', '360'],
+    ['bsm', '盲點', '盲區', 'adas'],
+    ['dvr', '行車紀錄器', '行車記錄器'],
+    ['hud', '抬頭顯示', '抬頭'],
+    ['導航', '智聯', '圖資', 'navi'],
+    ['重低音', '喇叭', 'jbl', '音響'],
+    ['電控', '防盜', '升降窗', '速控'],
+    ['踏墊', '腳踏墊', '地墊'],
+    ['清淨機', '淨化', 'uv', '負離子'],
+    ['充電', 'usb', '60w', '無線充電'],
+    ['gps', '測速', '超速警示'],
+    ['尾門', '腳踢', '感應尾門']
+  ];
+
+  let builtinDB = null;
+  let db = null;
+  let isCustomDB = false;
+  let pendingImportedDB = null;
+
+  const state = {
+    modelId: null,
+    grade: '__ALL__',
+    category: '__ALL__',
+    query: '',
+    onlyOk: false,
+    searchAllModels: false,
+    clientMode: false,
+    darkMode: false,
+    cart: [], // [{ key, modelId, modelTitle, grade, itemId, qty, isAutoDep, depForNames }]
+    variantChoices: {} // { itemId: { depGroupIdx: chosenPartNo } }
+  };
+
+  // --- Helpers ---
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+  const fmtMoney = (v) => (v === null || v === undefined || Number.isNaN(v)) ? '請致電查詢' : ('$' + Math.round(v).toLocaleString('zh-TW'));
+  const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const normPno = (p) => String(p || '').split(/\s+/)[0].toUpperCase().trim();
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64(bytes) {
+    let bin = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+
+  async function deriveAesKey(passcode, saltBytes, iterations) {
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey('raw', enc.encode(passcode), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  }
+
+  async function decryptPayload(payload, passcode) {
+    const salt = b64ToBytes(payload.salt);
+    const iv = b64ToBytes(payload.iv);
+    const ct = b64ToBytes(payload.ct);
+    const key = await deriveAesKey(passcode, salt, payload.iter || 250000);
+    const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+    return JSON.parse(new TextDecoder().decode(plainBuf));
+  }
+
+  async function encryptDataset(datasetObj, passcode) {
+    const iter = 250000;
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveAesKey(passcode, salt, iter);
+    const raw = new TextEncoder().encode(JSON.stringify(datasetObj));
+    const ctBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, raw);
+    return {
+      v: 1,
+      alg: 'AES-256-GCM',
+      kdf: 'PBKDF2-SHA256',
+      iter,
+      salt: bytesToB64(salt),
+      iv: bytesToB64(iv),
+      ct: bytesToB64(new Uint8Array(ctBuf)),
+      meta: {
+        dataVersion: datasetObj.dataVersion || '',
+        modelsCount: datasetObj.models.length,
+        itemsCount: datasetObj.models.reduce((s, m) => s + m.items.length, 0)
+      }
+    };
+  }
+
+  async function fetchEncryptedPackage() {
+    const resp = await fetch('./data.enc.json', { cache: 'no-cache' }).catch(() => fetch('./data.enc.json'));
+    if (!resp || !resp.ok) throw new Error('無法讀取加密資料檔 data.enc.json');
+    return resp.json();
+  }
+
+  function applyPrefsOnBoot() {
+    try {
+      const pref = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
+      if (pref.darkMode) {
+        state.darkMode = true;
+        document.body.classList.add('dark');
+        $('#theme-icon').textContent = '☀️';
+      }
+      if (pref.clientMode) {
+        state.clientMode = true;
+      }
+    } catch (e) {}
+  }
+
+  function bootAppWithDB(loadedDB, customFlag) {
+    db = loadedDB;
+    isCustomDB = customFlag;
+    if (!builtinDB) builtinDB = loadedDB;
+    const cc = db.models.find((m) => m.title.toUpperCase().includes('COROLLA CROSS'));
+    state.modelId = cc ? cc.id : db.models[0].id;
+    $('#lock-screen').classList.add('hidden');
+    renderAll();
+    maybeShowIosInstallTip();
+  }
+
+  function maybeShowIosInstallTip() {
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const dismissed = localStorage.getItem('toyota_ios_tip_dismissed') === '1';
+    if (isIOS && !isStandalone && !dismissed) {
+      $('#ios-tip').classList.add('show');
+    }
+  }
+
+  async function initData() {
+    applyPrefsOnBoot();
+
+    // Register Service Worker for full offline Airplane Mode support
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // Check if device already unlocked previously
+    try {
+      const unlocked = localStorage.getItem(SESSION_KEY);
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (unlocked && saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.models) && parsed.models.length > 0) {
+          const meta = JSON.parse(unlocked);
+          activePasscode = meta.p || '';
+          bootAppWithDB(parsed, !!meta.custom);
+          // Background check if server has a newer data.enc.json when online
+          checkRemoteUpdateSilently(meta);
+          return;
+        }
+      }
+    } catch (e) {}
+
+    // Show lock screen & display metadata if reachable
+    try {
+      const pkg = await fetchEncryptedPackage();
+      if (pkg && pkg.meta) {
+        $('#lock-meta').innerHTML = `目前資料版本：<strong>${esc(pkg.meta.dataVersion)}</strong>（${pkg.meta.modelsCount} 款車型 / ${pkg.meta.itemsCount} 項配件）<br/>只需第一次輸入通行碼，解鎖後手機將自動記住並支援飛航模式離線使用。`;
+      }
+    } catch (e) {}
+  }
+
+  async function checkRemoteUpdateSilently(meta) {
+    if (!meta || meta.custom || !meta.p) return;
+    try {
+      const pkg = await fetchEncryptedPackage();
+      if (pkg && pkg.salt && pkg.salt !== meta.salt) {
+        // Server published an updated encrypted data pack!
+        try {
+          const fresh = await decryptPayload(pkg, meta.p);
+          builtinDB = fresh;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+          localStorage.setItem(SESSION_KEY, JSON.stringify({ p: meta.p, salt: pkg.salt, custom: false }));
+          db = fresh;
+          renderAll();
+          showToast(`已自動同步最新價格表（${fresh.dataVersion}）`);
+        } catch (err) {
+          // Passcode was rotated on server -> require re-unlock
+          lockApp(true);
+        }
+      }
+    } catch (e) {}
+  }
+
+  function lockApp(passRotated) {
+    try {
+      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {}
+    activePasscode = '';
+    state.cart = [];
+    $('#pass-input').value = '';
+    $('#lock-err').textContent = passRotated ? '通行碼已更新，請重新輸入最新營業所通行碼。' : '';
+    $('#lock-screen').classList.remove('hidden');
+  }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREF_KEY, JSON.stringify({
+        darkMode: state.darkMode,
+        clientMode: state.clientMode
+      }));
+    } catch (e) {}
+  }
+
+  function getModel(modelId) {
+    return db.models.find((m) => m.id === modelId) || db.models[0];
+  }
+
+  // --- Core Skill Business Rules: Combo & E-Mirror GPS Engine ---
+  function isEMirrorItem(item) {
+    const n = (item.name || '').toLowerCase();
+    if (n.includes('下擺') || n.includes('自動收折')) return false;
+    return n.includes('電子後視鏡') || n.includes('e-mirror') || n.includes('mirror plus');
+  }
+
+  function isGpsKitItem(item) {
+    const n = (item.name || '').toLowerCase();
+    return n.includes('gps') && (n.includes('升級套件') || n.includes('超速警示'));
+  }
+
+  function isCarmaxProEMirror10(item) {
+    const n = (item.name || '').toLowerCase();
+    return n.includes('carmax pro e-mirror') || n.includes('pro e-mirror 1.0');
+  }
+
+  function expandSlashPartNos(text) {
+    const found = [];
+    // Matches patterns like C7KD506R01/02 or C90CBPPP21/31
+    const slashRe = /\b([A-Z][0-9A-Z]{6,11})\/([0-9A-Z]{2,4})\b/gi;
+    let m;
+    while ((m = slashRe.exec(text)) !== null) {
+      const base = m[1].toUpperCase();
+      const suffix = m[2].toUpperCase();
+      const alt = base.slice(0, base.length - suffix.length) + suffix;
+      found.push([base, alt]);
+    }
+    return found;
+  }
+
+  function itemApplicableToGrade(item, grade) {
+    if (!grade || grade === '__ALL__') return true;
+    const st = item.g ? item.g[grade] : 'ok';
+    return st === 'ok' || st === '加熱';
+  }
+
+  function pickBestVariant(candidates, itemId, groupIdx, grade) {
+    if (candidates.length === 1) return candidates[0];
+    const saved = state.variantChoices[itemId] && state.variantChoices[itemId][groupIdx];
+    if (saved) {
+      const hit = candidates.find((c) => normPno(c.partNo) === saved);
+      if (hit) return hit;
+    }
+    if (grade && grade !== '__ALL__') {
+      const gUp = grade.toUpperCase();
+      const byGrade = candidates.filter((c) => itemApplicableToGrade(c, grade));
+      if (byGrade.length === 1) return byGrade[0];
+      if (gUp.includes('HEV') || gUp.includes('油電')) {
+        const hev = candidates.find((c) => c.name.toUpperCase().includes('HEV'));
+        if (hev) return hev;
+      } else {
+        const gas = candidates.find((c) => c.name.toUpperCase().includes('GAS') || c.name.includes('汽油'));
+        if (gas) return gas;
+      }
+      if (byGrade.length > 0) return byGrade[0];
+    }
+    return candidates[0];
+  }
+
+  /**
+   * Resolves all mandatory combo components for a given accessory inside its car model.
+   * Implements:
+   * 1. Explicit part-number mandatory cross-references (需搭配 / 需同時訂購 / 搭配安裝)
+   * 2. Left/Right paired parts (左/右)
+   * 3. E-Mirror + GPS Mandatory Rule (Skill 🟡 電子後視鏡 GPS 搭配報價規範)
+   * 4. Generic wire/cable requirements (CAN BUS 訊號轉接線 / 點菸器三通線)
+   */
+  function resolveCombo(model, rootItem, grade) {
+    const pnoMap = new Map();
+    for (const it of model.items) {
+      const p = normPno(it.partNo);
+      if (p) pnoMap.set(p, it);
+    }
+
+    const visited = new Set([rootItem.id]);
+    const parts = [{ item: rootItem, role: '主項目', mandatory: true, reason: '' }];
+    const variantGroups = []; // [{ groupIdx, label, options: [item], chosenId }]
+    let gpsAutoIncluded = false;
+    let emirrorHasOwnGps = false;
+
+    const queue = [rootItem];
+
+    while (queue.length > 0) {
+      const cur = queue.shift();
+      const curPno = normPno(cur.partNo);
+      const spec = (cur.spec || '') + '\n' + (cur.note || '');
+
+      // Filter sentences to only mandatory clauses (exclude optional "可選配", "若需導航", "不需搭配")
+      const clauses = spec.split(/[\n。；;]|(?=\(\d+\))|(?=(?:^|\s)\d+\))/).map((s) => s.trim()).filter(Boolean);
+      const mandatoryClauses = clauses.filter((cl) => {
+        if (/不需搭配|不須搭配|免搭配|可選配|若需導航|選配.*需搭配/.test(cl)) return false;
+        return /需搭配|需同時|同時訂購|搭配安裝|搭配[A-Z0-9]{6,}|必須搭配|需與/.test(cl);
+      });
+      const mandText = mandatoryClauses.join(' ');
+      const mandUp = mandText.toUpperCase();
+
+      // 1A. Slash OR-groups like C7KD506R01/02 or C90CBPPP21/31
+      const slashPairs = expandSlashPartNos(mandUp);
+      const handledInOr = new Set();
+      for (const pair of slashPairs) {
+        const opts = pair.map((p) => pnoMap.get(p)).filter((x) => x && x.id !== cur.id);
+        if (opts.length >= 2) {
+          opts.forEach((o) => handledInOr.add(normPno(o.partNo)));
+          const already = opts.some((o) => visited.has(o.id));
+          if (!already) {
+            const gIdx = variantGroups.length;
+            const chosen = pickBestVariant(opts, rootItem.id, gIdx, grade);
+            variantGroups.push({ groupIdx: gIdx, label: '依車型動力／等級擇一搭配', options: opts, chosenId: chosen.id });
+            visited.add(chosen.id);
+            parts.push({ item: chosen, role: '必搭配件（擇一）', mandatory: true, reason: '規格指定必搭' });
+            queue.push(chosen);
+          }
+        }
+      }
+
+      // Check "P1 or P2" pattern
+      const orRe = /\b([A-Z][0-9A-Z]{7,13})\s*(?:or|或)\s*([A-Z][0-9A-Z]{7,13})\b/gi;
+      let om;
+      while ((om = orRe.exec(mandUp)) !== null) {
+        const p1 = om[1].toUpperCase(), p2 = om[2].toUpperCase();
+        const o1 = pnoMap.get(p1), o2 = pnoMap.get(p2);
+        if (o1 && o2 && o1.id !== cur.id && o2.id !== cur.id) {
+          handledInOr.add(p1); handledInOr.add(p2);
+          if (!visited.has(o1.id) && !visited.has(o2.id)) {
+            const gIdx = variantGroups.length;
+            const opts = [o1, o2];
+            const chosen = pickBestVariant(opts, rootItem.id, gIdx, grade);
+            variantGroups.push({ groupIdx: gIdx, label: '依適用規格擇一搭配', options: opts, chosenId: chosen.id });
+            visited.add(chosen.id);
+            parts.push({ item: chosen, role: '必搭配件（擇一）', mandatory: true, reason: '規格指定必搭' });
+            queue.push(chosen);
+          }
+        }
+      }
+
+      // 1B. Direct referenced part numbers in mandatory clauses
+      for (const [pno, target] of pnoMap.entries()) {
+        if (pno === curPno || pno.length < 8 || handledInOr.has(pno) || visited.has(target.id)) continue;
+        // Also handle truncated pno typos in sheet like C5BDA00N01 vs C5BDA00N01C
+        if (mandUp.includes(pno) || (pno.length >= 10 && mandUp.includes(pno.slice(0, 10)))) {
+          // Avoid pulling the GPS kit's parent if user is inspecting something else unless it's E-Mirror
+          visited.add(target.id);
+          const role = isGpsKitItem(target) ? '必搭 GPS 套件' : '必搭配件';
+          if (isGpsKitItem(target)) gpsAutoIncluded = true;
+          parts.push({ item: target, role, mandatory: true, reason: '規格註明需搭配' });
+          queue.push(target);
+        }
+      }
+
+      // 2. Left / Right paired parts (e.g. 77GHz ADAS -(左) & -(右), 盲區偵測 (左) & (右))
+      if (/[\(（\-]\s*左\s*[\)）]?/.test(cur.name) || /[\(（\-]\s*右\s*[\)）]?/.test(cur.name)) {
+        const isLeft = /左/.test(cur.name);
+        const oppositeChar = isLeft ? '右' : '左';
+        const baseName = cur.name.replace(/[\(（\-]?\s*[左右]\s*[\)）]?/g, '').trim();
+        const partner = model.items.find((it) => {
+          if (visited.has(it.id)) return false;
+          if (!it.name.includes(oppositeChar)) return false;
+          const b = it.name.replace(/[\(（\-]?\s*[左右]\s*[\)）]?/g, '').trim();
+          return b === baseName || (curPno.length >= 10 && normPno(it.partNo).slice(0, -2) === curPno.slice(0, -2));
+        });
+        if (partner) {
+          visited.add(partner.id);
+          parts.push({ item: partner, role: isLeft ? '右側成對分件' : '左側成對分件', mandatory: true, reason: '左右成對安裝' });
+          queue.push(partner);
+        }
+      }
+
+      // 3. Name-based mandatory cables: CAN BUS訊號轉接線 & 點菸器三通線
+      if (/CAN\s*BUS.*轉接線|CAN訊號轉接線|CAN\s*BUS訊號線/i.test(mandText)) {
+        const alreadyHasCan = parts.some((p) => /CAN\s*BUS.*轉接線/i.test(p.item.name));
+        if (!alreadyHasCan) {
+          const canCables = model.items.filter((it) => !visited.has(it.id) && /CAN\s*BUS.*轉接線/i.test(it.name));
+          if (canCables.length > 0) {
+            const gIdx = variantGroups.length;
+            const chosen = pickBestVariant(canCables, rootItem.id, gIdx, grade);
+            if (canCables.length > 1) {
+              variantGroups.push({ groupIdx: gIdx, label: 'CAN BUS 轉接線規格', options: canCables, chosenId: chosen.id });
+            }
+            visited.add(chosen.id);
+            parts.push({ item: chosen, role: '必搭線材', mandatory: true, reason: 'CAN BUS 產品必搭' });
+          }
+        }
+      }
+
+      if (/點菸器三通線/.test(mandText)) {
+        const alreadyHasAcc = parts.some((p) => p.item.name.includes('點菸器三通線'));
+        if (!alreadyHasAcc) {
+          const accWire = model.items.find((it) => !visited.has(it.id) && it.name.includes('點菸器三通線'));
+          if (accWire) {
+            visited.add(accWire.id);
+            parts.push({ item: accWire, role: '必搭線材', mandatory: true, reason: 'ACC 電源必搭線材' });
+          }
+        }
+      }
+
+      // 4. E-Mirror + GPS Mandatory Rule (Skill 🟡 電子後視鏡 GPS 搭配報價規範)
+      if (isEMirrorItem(cur)) {
+        const modelGpsKit = model.items.find((it) => isGpsKitItem(it));
+        if (modelGpsKit && !isCarmaxProEMirror10(cur)) {
+          if (!visited.has(modelGpsKit.id)) {
+            visited.add(modelGpsKit.id);
+            parts.push({
+              item: modelGpsKit,
+              role: '必搭 GPS 升級套件',
+              mandatory: true,
+              reason: '本車型電子後視鏡無內建 GPS，依報價規範強制加計'
+            });
+            gpsAutoIncluded = true;
+          }
+        } else {
+          emirrorHasOwnGps = true;
+        }
+      }
+    }
+
+    // Compute totals (Total-First Principle)
+    let totalMsrp = 0;
+    let totalSp = 0;
+    let hasMissingMsrp = false;
+    let hasMissingSp = false;
+
+    for (const p of parts) {
+      if (p.item.msrp === null || p.item.msrp === undefined) hasMissingMsrp = true;
+      else totalMsrp += p.item.msrp;
+
+      if (p.item.sp === null || p.item.sp === undefined) hasMissingSp = true;
+      else totalSp += p.item.sp;
+    }
+
+    return {
+      isCombo: parts.length > 1,
+      parts,
+      variantGroups,
+      gpsAutoIncluded,
+      emirrorHasOwnGps,
+      totalMsrp: hasMissingMsrp && totalMsrp === 0 ? null : totalMsrp,
+      totalSp: hasMissingSp ? null : totalSp,
+      hasPartialSp: hasMissingSp && totalSp > 0,
+      partialSpSum: totalSp
+    };
+  }
+
+  // --- Search & Token Matching ---
+  function expandSearchTerms(token) {
+    const t = token.toLowerCase();
+    const out = new Set([t]);
+    for (const grp of SYNONYM_GROUPS) {
+      if (grp.some((w) => w === t || (t.length >= 2 && w.includes(t)) || (w.length >= 2 && t.includes(w)))) {
+        grp.forEach((w) => out.add(w));
+      }
+    }
+    return Array.from(out);
+  }
+
+  function detectModelFromQuery(rawQuery) {
+    const tokens = rawQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (tokens.length === 0) return { detectedModel: null, remainingTokens: [] };
+    // Try matching first token or two-token phrase to a car model alias
+    let detected = null;
+    let consumed = 0;
+    const candidates = db.models;
+
+    for (const len of [2, 1]) {
+      if (tokens.length < len) continue;
+      const phrase = tokens.slice(0, len).join(' ');
+      const hit = candidates.find((m) => {
+        const upTitle = m.title.toLowerCase();
+        if (upTitle.startsWith(phrase) && phrase.length >= 3) return true;
+        return (m.aliases || []).some((a) => a.toLowerCase() === phrase);
+      });
+      if (hit) {
+        detected = hit;
+        consumed = len;
+        break;
+      }
+    }
+    return {
+      detectedModel: detected,
+      remainingTokens: detected ? tokens.slice(consumed) : tokens
+    };
+  }
+
+  function itemMatchesTokens(item, model, tokens) {
+    if (tokens.length === 0) return true;
+    const hay = [
+      item.name, item.partNo, item.spec, item.note, item.cat, item.brand, item.tag,
+      model.title, ...(model.aliases || [])
+    ].join(' ').toLowerCase();
+
+    return tokens.every((tok) => {
+      const alts = expandSearchTerms(tok);
+      return alts.some((a) => hay.includes(a));
+    });
+  }
+
+  // --- Rendering ---
+  function renderHeader() {
+    const totalItems = db.models.reduce((s, m) => s + m.items.length, 0);
+    const srcLabel = isCustomDB ? '本機已更新' : '內建資料';
+    $('#header-status').textContent = `離線運作中 · ${srcLabel}（${db.dataVersion || '最新'} · ${db.models.length} 車型 / ${totalItems} 品項）`;
+    $('#foot-version').textContent = `資料來源：${db.sourceFile || '業代查詢版.xlsx'}（${db.dataVersion || '-'}）`;
+
+    const cmBtn = $('#btn-client-mode');
+    if (state.clientMode) {
+      cmBtn.classList.add('active');
+      $('#client-mode-icon').textContent = '🙈';
+      $('#client-mode-label').textContent = '客戶模式（隱藏業代價）';
+    } else {
+      cmBtn.classList.remove('active');
+      $('#client-mode-icon').textContent = '👁️';
+      $('#client-mode-label').textContent = '顯示業代價';
+    }
+  }
+
+  function renderModels() {
+    const strip = $('#model-strip');
+    strip.innerHTML = db.models.map((m) => {
+      const active = !state.searchAllModels && m.id === state.modelId ? 'active' : '';
+      const shortName = m.title.replace(/\s*20\d{2}MY?/i, '').trim();
+      return `<button class="model-pill ${active}" data-mid="${esc(m.id)}" type="button">
+        <span>${esc(shortName)}</span>
+        <span class="pill-count num">${m.items.length}</span>
+      </button>`;
+    }).join('');
+
+    const cur = getModel(state.modelId);
+    $('#model-updated-label').textContent = state.searchAllModels
+      ? `全車系共 ${db.models.length} 款`
+      : `${cur.title}${cur.updated ? ' · 表列更新 ' + cur.updated : ''}`;
+
+    strip.querySelectorAll('.model-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.searchAllModels = false;
+        $('#chk-all-models').checked = false;
+        state.modelId = btn.dataset.mid;
+        state.grade = '__ALL__';
+        state.category = '__ALL__';
+        renderAll();
+      });
+    });
+  }
+
+  function renderGrades() {
+    const bar = $('#grade-bar');
+    const onlyOkWrap = $('#only-ok-wrap');
+    if (state.searchAllModels) {
+      bar.style.display = 'none';
+      onlyOkWrap.style.display = 'none';
+      return;
+    }
+    const model = getModel(state.modelId);
+    bar.style.display = 'flex';
+    onlyOkWrap.style.display = state.grade !== '__ALL__' ? 'inline-flex' : 'none';
+
+    const chips = [
+      `<span class="hint-label" style="font-weight:700;">等級：</span>`,
+      `<button class="grade-chip ${state.grade === '__ALL__' ? 'active' : ''}" data-g="__ALL__" type="button">全部等級</button>`
+    ];
+    for (const g of model.grades) {
+      chips.push(`<button class="grade-chip ${state.grade === g ? 'active' : ''}" data-g="${esc(g)}" type="button">${esc(g)}</button>`);
+    }
+    bar.innerHTML = chips.join('');
+    bar.querySelectorAll('.grade-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.grade = btn.dataset.g;
+        if (state.grade === '__ALL__') {
+          state.onlyOk = false;
+          $('#chk-only-ok').checked = false;
+        }
+        renderGrades();
+        renderItems();
+      });
+    });
+  }
+
+  function getFilteredEntries() {
+    const { detectedModel, remainingTokens } = detectModelFromQuery(state.query);
+    let targetModels = [];
+
+    if (detectedModel && !state.searchAllModels) {
+      targetModels = [detectedModel];
+    } else if (state.searchAllModels) {
+      targetModels = db.models;
+    } else {
+      targetModels = [getModel(state.modelId)];
+    }
+
+    const entries = [];
+    for (const m of targetModels) {
+      const activeGrade = (!state.searchAllModels && m.id === state.modelId) ? state.grade : '__ALL__';
+      for (const item of m.items) {
+        if (state.category !== '__ALL__' && item.cat !== state.category) continue;
+        if (activeGrade !== '__ALL__' && state.onlyOk && !itemApplicableToGrade(item, activeGrade)) continue;
+        if (!itemMatchesTokens(item, m, remainingTokens)) continue;
+        entries.push({ model: m, item, activeGrade });
+      }
+    }
+    return { entries, detectedModel };
+  }
+
+  function renderCategories() {
+    const wrap = $('#cat-tabs');
+    const sourceModels = state.searchAllModels ? db.models : [getModel(state.modelId)];
+    const cats = new Set();
+    sourceModels.forEach((m) => m.items.forEach((it) => { if (it.cat) cats.add(it.cat); }));
+    const list = ['__ALL__', ...Array.from(cats)];
+    if (!list.includes(state.category)) state.category = '__ALL__';
+
+    wrap.innerHTML = list.map((c) => {
+      const label = c === '__ALL__' ? '全部類別' : c;
+      return `<button class="cat-tab ${state.category === c ? 'active' : ''}" data-cat="${esc(c)}" type="button">${esc(label)}</button>`;
+    }).join('');
+    wrap.querySelectorAll('.cat-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.category = btn.dataset.cat;
+        renderCategories();
+        renderItems();
+      });
+    });
+  }
+
+  function gradeBadgeHtml(st) {
+    if (st === 'ok') return `<span class="badge badge-ok">✓ 可安裝</span>`;
+    if (st === 'OE') return `<span class="badge badge-oe">OE 原廠標配</span>`;
+    if (st === 'PIO' || st === 'PPO') return `<span class="badge badge-pio">${esc(st)}</span>`;
+    if (st === '未試裝') return `<span class="badge badge-tag">⚠️ 未試裝</span>`;
+    if (st === '加熱') return `<span class="badge badge-tag">加熱方向盤</span>`;
+    return `<span class="badge badge-no">✕ 不適用</span>`;
+  }
+
+  function renderItems() {
+    const grid = $('#item-grid');
+    const { entries, detectedModel } = getFilteredEntries();
+
+    const detectedNote = (detectedModel && detectedModel.id !== state.modelId && !state.searchAllModels)
+      ? `（已自動定位車型：<strong>${esc(detectedModel.title)}</strong>）` : '';
+    $('#results-count').innerHTML = `共 <strong>${entries.length}</strong> 項配件${detectedNote}`;
+
+    if (entries.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:36px 16px;text-align:center;color:var(--ink-3);">
+        <div style="font-size:28px;margin-bottom:8px;">🔎</div>
+        <div style="font-weight:700;color:var(--ink);margin-bottom:4px;">找不到符合條件的配件</div>
+        <div style="font-size:12.5px;">試試切換「跨全車系搜尋」、清除篩選條件，或改用車型簡稱（如 CC、YC、RAV4）查詢。</div>
+      </div>`;
+      return;
+    }
+
+    const cartItemIds = new Set(state.cart.map((c) => c.itemId));
+
+    grid.innerHTML = entries.map(({ model, item, activeGrade }) => {
+      const combo = resolveCombo(model, item, activeGrade);
+      const gradeStatus = activeGrade !== '__ALL__' ? (item.g[activeGrade] || 'no') : null;
+      const inapplicable = gradeStatus === 'no';
+      const inCart = cartItemIds.has(item.id);
+
+      const badges = [];
+      if (state.searchAllModels || detectedModel) {
+        badges.push(`<span class="badge badge-cat">${esc(model.title.replace(/\s*20\d{2}MY?/i, ''))}</span>`);
+      }
+      badges.push(`<span class="badge badge-cat">${esc(item.cat)}</span>`);
+      if (combo.isCombo) {
+        badges.push(`<span class="badge badge-combo">必搭組合 · ${combo.parts.length} 件</span>`);
+      }
+      if (combo.gpsAutoIncluded) {
+        badges.push(`<span class="badge badge-gps">含 GPS 套件</span>`);
+      }
+      if (item.tag) {
+        badges.push(`<span class="badge badge-tag">${esc(item.tag)}</span>`);
+      }
+      if (gradeStatus) {
+        badges.push(gradeBadgeHtml(gradeStatus));
+      }
+
+      const priceTitle = combo.isCombo
+        ? `⚡ 搭配後總計（共 ${combo.parts.length} 件含稅）`
+        : '單品價格（含稅）';
+
+      const spHtml = state.clientMode ? '' : `
+        <div>
+          <div class="price-col-label">${combo.isCombo ? '業代價總計' : '業代價含稅'}</div>
+          <div class="price-val sales num ${combo.totalSp === null ? 'na' : ''}">
+            ${combo.totalSp !== null ? fmtMoney(combo.totalSp) : (combo.hasPartialSp ? '部分請致電' : '請致電查詢')}
+          </div>
+        </div>
+      `;
+
+      return `<article class="item-card ${inapplicable ? 'is-inapplicable' : ''} ${inCart ? 'in-cart' : ''}" data-mid="${esc(model.id)}" data-iid="${esc(item.id)}">
+        <div class="card-badges">${badges.join('')}</div>
+        <div>
+          <h3 class="card-title">${esc(item.name)}</h3>
+          <div class="card-partno">${esc(item.partNo || '—')}${item.brand ? ' · ' + esc(item.brand) : ''}</div>
+        </div>
+        <div class="price-box ${combo.isCombo ? 'combo-highlight' : ''}">
+          <div class="price-box-head">
+            <span>${priceTitle}</span>
+            ${combo.isCombo ? '<span>點看明細 ›</span>' : ''}
+          </div>
+          <div class="price-grid ${state.clientMode ? 'single-col' : ''}">
+            <div>
+              <div class="price-col-label">${combo.isCombo ? '建議售價總計' : '建議售價含稅'}</div>
+              <div class="price-val num ${combo.totalMsrp === null ? 'na' : ''}">${fmtMoney(combo.totalMsrp)}</div>
+            </div>
+            ${spHtml}
+          </div>
+        </div>
+        ${item.spec ? `<div class="card-spec">${esc(item.spec)}</div>` : ''}
+        <div class="card-footer">
+          <span class="detail-link">查看規格與等級 ›</span>
+          <button class="add-btn ${inCart ? 'added' : ''}" data-add-mid="${esc(model.id)}" data-add-iid="${esc(item.id)}" type="button">
+            ${inCart ? '✓ 已加入' : (combo.isCombo ? '＋ 整組加入' : '＋ 加入報價')}
+          </button>
+        </div>
+      </article>`;
+    }).join('');
+
+    grid.querySelectorAll('.item-card').forEach((card) => {
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('[data-add-iid]')) return;
+        openDetailModal(card.dataset.mid, card.dataset.iid);
+      });
+    });
+    grid.querySelectorAll('[data-add-iid]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        addItemWithComboToCart(btn.dataset.addMid, btn.dataset.addIid);
+      });
+    });
+  }
+
+  // --- Detail Modal (Strictly Total-First, then Itemized Breakdown) ---
+  let currentDetail = null;
+
+  function openDetailModal(modelId, itemId) {
+    currentDetail = { modelId, itemId };
+    renderDetailModal();
+    $('#detail-modal').classList.add('open');
+  }
+
+  function renderDetailModal() {
+    if (!currentDetail) return;
+    const model = getModel(currentDetail.modelId);
+    const item = model.items.find((x) => x.id === currentDetail.itemId);
+    if (!item) return;
+
+    const activeGrade = (model.id === state.modelId && !state.searchAllModels) ? state.grade : '__ALL__';
+    const combo = resolveCombo(model, item, activeGrade);
+
+    const badges = [`<span class="badge badge-cat">${esc(model.title)}</span>`, `<span class="badge badge-cat">${esc(item.cat)}</span>`];
+    if (combo.isCombo) badges.push(`<span class="badge badge-combo">搭配組合 · 共 ${combo.parts.length} 件</span>`);
+    if (combo.gpsAutoIncluded) badges.push(`<span class="badge badge-gps">已含必搭 GPS 套件</span>`);
+    if (item.tag) badges.push(`<span class="badge badge-tag">${esc(item.tag)}</span>`);
+
+    $('#detail-badges').innerHTML = badges.join('');
+    $('#detail-title').textContent = item.name;
+    $('#detail-sub').textContent = `件號：${item.partNo || '—'}${item.brand ? ' · 品牌：' + item.brand : ''}${model.updated ? ' · 表列更新：' + model.updated : ''}`;
+
+    const blocks = [];
+
+    // BLOCK 1: TOTAL-FIRST & OVERVIEW
+    const spHero = state.clientMode ? '' : `
+      <div>
+        <div style="font-size:12px;color:var(--ink-2);font-weight:600;">${combo.isCombo ? '搭配後業代價總計（含稅）' : '業代價（含稅）'}</div>
+        <div class="hero-amount sales num">${combo.totalSp !== null ? fmtMoney(combo.totalSp) : '請致電查詢'}</div>
+      </div>
+    `;
+
+    blocks.push(`
+      <div>
+        <div class="block-title">第一區塊｜${combo.isCombo ? '搭配後總價與整體說明（最優先顯示）' : '價格與商品說明'}</div>
+        <div class="total-hero ${combo.isCombo ? '' : 'single'}">
+          <div style="font-size:12.5px;font-weight:700;color:${combo.isCombo ? 'var(--brand)' : 'var(--ink-2)'};">
+            ${combo.isCombo ? `⚡ 本項目須由 ${combo.parts.length} 項分件搭配安裝，以下為完整搭配後總金額（已取整數）` : '單一獨立配件（無須必搭其他分件或線材）'}
+          </div>
+          <div class="total-hero-grid ${state.clientMode ? 'single-col' : ''}">
+            <div>
+              <div style="font-size:12px;color:var(--ink-2);font-weight:600;">${combo.isCombo ? '搭配後建議售價總計（含稅）' : '建議售價（含稅）'}</div>
+              <div class="hero-amount num">${fmtMoney(combo.totalMsrp)}</div>
+            </div>
+            ${spHero}
+          </div>
+        </div>
+      </div>
+    `);
+
+    // E-Mirror GPS rule callout
+    if (combo.gpsAutoIncluded) {
+      blocks.push(`<div class="callout warn">
+        <strong>🟡 電子後視鏡 GPS 必搭提醒：</strong>本車型電子後視鏡本身未內建 GPS 測速提醒功能，依規範已強制將對應之「GPS 超速警示升級套件」計入上方總價，避免漏報。
+      </div>`);
+    } else if (combo.emirrorHasOwnGps && isEMirrorItem(item)) {
+      blocks.push(`<div class="callout ok">
+        <strong>✓ 本車型電子後視鏡說明：</strong>本車型表列未要求搭配 GPS 升級套件（如 Carmax Pro E-Mirror 1.0 系列），直接依單件報價即可，無須跨車型加購 GPS 套件。
+      </div>`);
+    }
+
+    // Variant selector if OR-choices exist (e.g. GAS vs HEV subwoofer kit)
+    if (combo.variantGroups.length > 0) {
+      const vgHtml = combo.variantGroups.map((vg) => `
+        <div class="callout info">
+          <strong>⚙️ ${esc(vg.label)}：</strong>點選切換對應版本（上方總價將即時重新計算）
+          <div class="variant-switcher">
+            ${vg.options.map((opt) => `<button class="var-btn ${opt.id === vg.chosenId ? 'active' : ''}" data-vg="${vg.groupIdx}" data-vpno="${esc(normPno(opt.partNo))}" type="button">${esc(opt.name)} (${esc(opt.partNo)})</button>`).join('')}
+          </div>
+        </div>
+      `).join('');
+      blocks.push(vgHtml);
+    }
+
+    // Spec & Note
+    if (item.spec || item.note) {
+      blocks.push(`
+        <div>
+          <div class="block-title">功能規格與安裝注意事項</div>
+          <div class="callout" style="white-space:pre-line;">${esc(item.spec || '（無詳細規格說明）')}${item.note ? '\n\n📌 備註：' + esc(item.note) : ''}</div>
+        </div>
+      `);
+    }
+
+    // Grade Matrix
+    const gmItems = model.grades.map((g) => {
+      const st = item.g[g] || 'no';
+      let cls = 'badge-no', sym = '✕ 不適用';
+      if (st === 'ok') { cls = 'badge-ok'; sym = '✓ 可安裝'; }
+      else if (st === 'OE') { cls = 'badge-oe'; sym = 'OE 標配'; }
+      else if (st === 'PIO' || st === 'PPO') { cls = 'badge-pio'; sym = st; }
+      else if (st === '未試裝') { cls = 'badge-tag'; sym = '未試裝'; }
+      else if (st === '加熱') { cls = 'badge-tag'; sym = '加熱'; }
+      return `<span class="gm-pill ${cls}"><span>${esc(g)}</span><span style="opacity:0.85;">${sym}</span></span>`;
+    }).join('');
+    blocks.push(`
+      <div>
+        <div class="block-title">適用等級對照（依原表儲存格標記解析）</div>
+        <div class="grade-matrix">${gmItems}</div>
+      </div>
+    `);
+
+    // BLOCK 2: ITEMIZED BREAKDOWN (ALWAYS AFTER TOTAL & OVERVIEW)
+    if (combo.isCombo) {
+      const rows = combo.parts.map((p, idx) => `
+        <tr>
+          <td>
+            <div style="font-weight:700;color:var(--ink);">${idx + 1}. ${esc(p.item.name)}</div>
+            <div style="font-size:11.5px;color:var(--ink-3);font-family:monospace;">${esc(p.item.partNo || '—')} · ${esc(p.role)}</div>
+            ${p.item.note ? `<div style="font-size:11.5px;color:var(--ink-3);margin-top:2px;">備註：${esc(p.item.note)}</div>` : ''}
+          </td>
+          <td class="right num" style="font-weight:700;">${fmtMoney(p.item.msrp)}</td>
+          ${state.clientMode ? '' : `<td class="right num" style="font-weight:700;color:var(--brand);">${fmtMoney(p.item.sp)}</td>`}
+        </tr>
+      `).join('');
+
+      blocks.push(`
+        <div>
+          <div class="block-title">第二區塊｜各分件價格與明細</div>
+          <div style="overflow-x:auto;">
+            <table class="sub-table">
+              <thead>
+                <tr>
+                  <th>分件名稱 / 件號 / 角色</th>
+                  <th class="right">建議售價</th>
+                  ${state.clientMode ? '' : '<th class="right">業代價</th>'}
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `);
+    }
+
+    $('#detail-body').innerHTML = blocks.join('');
+    $('#detail-foot-note').textContent = combo.isCombo
+      ? `加入報價單時會自動帶入全部 ${combo.parts.length} 項必搭分件`
+      : '單件加入報價單';
+    $('#btn-detail-add').textContent = combo.isCombo ? `＋ 整組加入報價單（${combo.parts.length} 件）` : '＋ 加入報價單';
+
+    $('#detail-body').querySelectorAll('[data-vg]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const gIdx = Number(btn.dataset.vg);
+        if (!state.variantChoices[item.id]) state.variantChoices[item.id] = {};
+        state.variantChoices[item.id][gIdx] = btn.dataset.vpno;
+        renderDetailModal();
+        renderItems();
+      });
+    });
+  }
+
+  // --- Quote Cart (with Smart Wire Deduplication) ---
+  function isSharedWire(item) {
+    return /CAN\s*BUS.*轉接線|點菸器三通線/i.test(item.name || '');
+  }
+
+  function addItemWithComboToCart(modelId, itemId) {
+    const model = getModel(modelId);
+    const rootItem = model.items.find((x) => x.id === itemId);
+    if (!rootItem) return;
+
+    const activeGrade = (model.id === state.modelId && !state.searchAllModels) ? state.grade : '__ALL__';
+    const combo = resolveCombo(model, rootItem, activeGrade);
+
+    let addedCount = 0;
+    let sharedWireNote = false;
+
+    for (const part of combo.parts) {
+      const existing = state.cart.find((c) => c.modelId === model.id && c.itemId === part.item.id);
+      if (existing) {
+        if (part.item.id !== rootItem.id && isSharedWire(part.item)) {
+          sharedWireNote = true;
+          continue; // Smartly share single CAN / ACC cable per car
+        }
+        if (part.item.id === rootItem.id) {
+          existing.qty += 1;
+          addedCount += 1;
+        }
+      } else {
+        state.cart.push({
+          key: `${model.id}::${part.item.id}`,
+          modelId: model.id,
+          modelTitle: model.title,
+          itemId: part.item.id,
+          item: part.item,
+          qty: 1,
+          role: part.role,
+          isSharedWire: isSharedWire(part.item)
+        });
+        addedCount += 1;
+      }
+    }
+
+    renderCart();
+    renderItems();
+    if (sharedWireNote) {
+      showToast(`已加入「${rootItem.name}」（共用現有必搭轉接線，未重複計費）`);
+    } else if (combo.isCombo) {
+      showToast(`已整組加入「${rootItem.name}」及必搭共 ${combo.parts.length} 件`);
+    } else {
+      showToast(`已加入「${rootItem.name}」`);
+    }
+  }
+
+  function getCartTotals() {
+    let totalMsrp = 0, totalSp = 0, totalQty = 0, missingSp = false;
+    for (const c of state.cart) {
+      totalQty += c.qty;
+      if (c.item.msrp !== null && c.item.msrp !== undefined) totalMsrp += c.item.msrp * c.qty;
+      if (c.item.sp === null || c.item.sp === undefined) missingSp = true;
+      else totalSp += c.item.sp * c.qty;
+    }
+    return { totalMsrp, totalSp, totalQty, missingSp };
+  }
+
+  function renderCartInto(summaryEl, bodyEl) {
+    const { totalMsrp, totalSp, totalQty, missingSp } = getCartTotals();
+
+    if (state.cart.length === 0) {
+      summaryEl.innerHTML = `<div style="font-size:12.5px;color:var(--ink-2);">尚未選擇配件，點擊左側卡片「＋ 加入報價」即可即時試算總價。</div>`;
+      bodyEl.innerHTML = `<div class="quote-empty">
+        <div style="font-size:26px;margin-bottom:6px;">🧾</div>
+        <div>加入 2 項以上配件會自動合計總價，並智慧合併共用之 CAN BUS 轉接線。</div>
+      </div>`;
+      return;
+    }
+
+    summaryEl.innerHTML = `
+      <div style="font-size:11.5px;font-weight:800;color:var(--brand);margin-bottom:6px;">
+        ⚡ 報價單總計（總價優先 · 共 ${totalQty} 件含稅）
+      </div>
+      <div class="price-grid ${state.clientMode ? 'single-col' : ''}">
+        <div>
+          <div class="price-col-label">建議售價總計</div>
+          <div class="price-val num">${fmtMoney(totalMsrp)}</div>
+        </div>
+        ${state.clientMode ? '' : `
+          <div>
+            <div class="price-col-label">業代價總計</div>
+            <div class="price-val sales num">${missingSp ? fmtMoney(totalSp) + '+' : fmtMoney(totalSp)}</div>
+          </div>
+        `}
+      </div>
+      ${missingSp && !state.clientMode ? '<div style="font-size:11px;color:var(--warn-ink);margin-top:4px;">※ 內含需致電查詢業代價之品項</div>' : ''}
+    `;
+
+    bodyEl.innerHTML = state.cart.map((c, idx) => `
+      <div class="quote-item">
+        <div class="quote-item-head">
+          <div style="min-width:0;">
+            <div class="quote-item-name">${idx + 1}. ${esc(c.item.name)}</div>
+            <div class="quote-item-meta">
+              <span>${esc(c.modelTitle.replace(/\s*20\d{2}MY?/i, ''))}</span>
+              <span style="font-family:monospace;">${esc(c.item.partNo || '—')}</span>
+              ${c.role && c.role !== '主項目' ? `<span class="badge badge-combo" style="padding:0 5px;font-size:10.5px;">${esc(c.role)}</span>` : ''}
+            </div>
+          </div>
+          <div class="qty-ctrl">
+            <button class="qty-btn" data-qdec="${esc(c.key)}" type="button">−</button>
+            <span class="qty-val num">${c.qty}</span>
+            <button class="qty-btn" data-qinc="${esc(c.key)}" type="button">＋</button>
+          </div>
+        </div>
+        <div class="quote-item-prices num">
+          <span style="color:var(--ink-2);">建議 ${fmtMoney(c.item.msrp !== null ? c.item.msrp * c.qty : null)}</span>
+          ${state.clientMode ? '' : `<span style="color:var(--brand);font-weight:700;">業代 ${fmtMoney(c.item.sp !== null ? c.item.sp * c.qty : null)}</span>`}
+        </div>
+      </div>
+    `).join('');
+
+    bodyEl.querySelectorAll('[data-qdec]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const i = state.cart.findIndex((x) => x.key === b.dataset.qdec);
+        if (i >= 0) {
+          state.cart[i].qty -= 1;
+          if (state.cart[i].qty <= 0) state.cart.splice(i, 1);
+          renderCart();
+          renderItems();
+        }
+      });
+    });
+    bodyEl.querySelectorAll('[data-qinc]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const it = state.cart.find((x) => x.key === b.dataset.qinc);
+        if (it) {
+          it.qty += 1;
+          renderCart();
+        }
+      });
+    });
+  }
+
+  function renderCart() {
+    const { totalMsrp, totalSp, totalQty } = getCartTotals();
+    $('#cart-count-badge').textContent = `${totalQty} 項`;
+    $('#cart-count-mobile').textContent = `${totalQty} 項`;
+
+    renderCartInto($('#quote-summary-desktop'), $('#quote-body-desktop'));
+    renderCartInto($('#quote-summary-mobile'), $('#quote-body-mobile'));
+
+    const disabled = state.cart.length === 0;
+    ['#btn-copy-client', '#btn-copy-sales', '#btn-copy-client-m', '#btn-copy-sales-m'].forEach((s) => {
+      const btn = $(s);
+      if (btn) btn.disabled = disabled;
+    });
+    ['#btn-copy-sales', '#btn-copy-sales-m'].forEach((s) => {
+      const btn = $(s);
+      if (btn) btn.style.display = state.clientMode ? 'none' : '';
+    });
+    $$('.copy-btn-row').forEach((row) => {
+      row.style.gridTemplateColumns = state.clientMode ? '1fr' : '';
+    });
+
+    // Mobile bottom bar
+    $('#mqb-sub').textContent = `報價單 · 共 ${totalQty} 件`;
+    if (totalQty === 0) {
+      $('#mqb-total').textContent = '尚未加入配件';
+    } else if (state.clientMode) {
+      $('#mqb-total').textContent = `建議合計 ${fmtMoney(totalMsrp)}`;
+    } else {
+      $('#mqb-total').textContent = `業代 ${fmtMoney(totalSp)} / 建議 ${fmtMoney(totalMsrp)}`;
+    }
+  }
+
+  function buildQuoteText(includeSalesPrice) {
+    if (state.cart.length === 0) return '';
+    const { totalMsrp, totalSp, totalQty } = getCartTotals();
+    const modelsUsed = Array.from(new Set(state.cart.map((c) => c.modelTitle))).join('、');
+
+    const lines = [];
+    lines.push(`【TOYOTA 新車用品配件報價單】`);
+    lines.push(`車型：${modelsUsed}`);
+    lines.push(`━━━━━━━━━━━━━━`);
+    lines.push(`★ 搭配後總計（共 ${totalQty} 件，含稅）`);
+    lines.push(`• 建議售價總計：${fmtMoney(totalMsrp)}`);
+    if (includeSalesPrice) {
+      lines.push(`• 業代價總計：${fmtMoney(totalSp)}`);
+    }
+    lines.push(`━━━━━━━━━━━━━━`);
+    lines.push(`【各分件明細】`);
+    state.cart.forEach((c, idx) => {
+      const qtyStr = c.qty > 1 ? ` ×${c.qty}` : '';
+      const msrpStr = fmtMoney(c.item.msrp !== null ? c.item.msrp * c.qty : null);
+      const spStr = includeSalesPrice ? `｜業代價 ${fmtMoney(c.item.sp !== null ? c.item.sp * c.qty : null)}` : '';
+      lines.push(`${idx + 1}. ${c.item.name}${qtyStr}`);
+      lines.push(`   件號：${c.item.partNo || '—'}｜建議售價 ${msrpStr}${spStr}`);
+    });
+    return lines.join('\n');
+  }
+
+  async function copyQuote(includeSalesPrice) {
+    const txt = buildQuoteText(includeSalesPrice);
+    if (!txt) return;
+    try {
+      await navigator.clipboard.writeText(txt);
+      showToast(includeSalesPrice ? '已複製「業代明細（含業代價）」' : '已複製「客戶報價（僅含建議售價）」');
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(includeSalesPrice ? '已複製「業代明細」' : '已複製「客戶報價」');
+    }
+  }
+
+  // --- Pure-JS 100% Offline XLSX Parser (ZIP + Deflate + XML + Cell Fill Styles) ---
+  async function inflateRawBytes(compressed) {
+    if (typeof DecompressionStream !== 'undefined') {
+      const ds = new DecompressionStream('deflate-raw');
+      const writer = ds.writable.getWriter();
+      writer.write(compressed);
+      writer.close();
+      const resp = new Response(ds.readable);
+      return new Uint8Array(await resp.arrayBuffer());
+    }
+    throw new Error('您的瀏覽器版本不支援原生解壓縮，請更新 Chrome / Safari 至最新版，或使用 JSON 資料匯入。');
+  }
+
+  async function unzipXlsx(arrayBuffer) {
+    const u8 = new Uint8Array(arrayBuffer);
+    const dv = new DataView(arrayBuffer);
+    // Find EOCD signature 0x06054b50 from end
+    let eocd = -1;
+    for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65558); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('無法識別 ZIP 結構，請確認檔案為標準 .xlsx 格式。');
+
+    const cdCount = dv.getUint16(eocd + 10, true);
+    let cdOffset = dv.getUint32(eocd + 16, true);
+    const decoder = new TextDecoder('utf-8');
+    const files = new Map();
+
+    for (let i = 0; i < cdCount; i++) {
+      if (dv.getUint32(cdOffset, true) !== 0x02014b50) break;
+      const method = dv.getUint16(cdOffset + 10, true);
+      const compSize = dv.getUint32(cdOffset + 20, true);
+      const nameLen = dv.getUint16(cdOffset + 28, true);
+      const extraLen = dv.getUint16(cdOffset + 30, true);
+      const commentLen = dv.getUint16(cdOffset + 32, true);
+      const localOff = dv.getUint32(cdOffset + 42, true);
+      const name = decoder.decode(u8.subarray(cdOffset + 46, cdOffset + 46 + nameLen));
+      cdOffset += 46 + nameLen + extraLen + commentLen;
+
+      if (!name.endsWith('.xml') && !name.endsWith('.rels')) continue;
+      const lNameLen = dv.getUint16(localOff + 26, true);
+      const lExtraLen = dv.getUint16(localOff + 28, true);
+      const dataStart = localOff + 30 + lNameLen + lExtraLen;
+      const compData = u8.subarray(dataStart, dataStart + compSize);
+
+      let rawBytes;
+      if (method === 0) rawBytes = compData;
+      else if (method === 8) rawBytes = await inflateRawBytes(compData);
+      else continue;
+      files.set(name, decoder.decode(rawBytes));
+    }
+    return files;
+  }
+
+  function colLettersToIdx(col) {
+    let res = 0;
+    for (let i = 0; i < col.length; i++) {
+      res = res * 26 + (col.charCodeAt(i) - 64);
+    }
+    return res - 1;
+  }
+
+  function getModelAliasesJS(title) {
+    const up = title.toUpperCase();
+    const keys = Object.keys(MODEL_ALIASES).sort((a, b) => b.length - a.length);
+    for (const k of keys) {
+      if (up.includes(k)) return [...MODEL_ALIASES[k]];
+    }
+    return [];
+  }
+
+  async function parseToyotaXlsx(file) {
+    const buf = await file.arrayBuffer();
+    const files = await unzipXlsx(buf);
+    const parser = new DOMParser();
+
+    const xmlDoc = (name) => {
+      const txt = files.get(name);
+      return txt ? parser.parseFromString(txt, 'application/xml') : null;
+    };
+
+    // 1. Styles (detect colored fills in grade columns)
+    const fills = [];
+    const xfs = [];
+    const stylesDoc = xmlDoc('xl/styles.xml');
+    if (stylesDoc) {
+      const fillEls = stylesDoc.getElementsByTagNameNS('*', 'fill');
+      for (const f of fillEls) {
+        const pf = f.getElementsByTagNameNS('*', 'patternFill')[0];
+        if (pf) {
+          const pt = pf.getAttribute('patternType') || '';
+          const fg = pf.getElementsByTagNameNS('*', 'fgColor')[0];
+          const rgb = fg ? (fg.getAttribute('rgb') || '') : '';
+          fills.push({ pt, rgb });
+        } else {
+          fills.push({ pt: 'none', rgb: '' });
+        }
+      }
+      const cellXfsEl = stylesDoc.getElementsByTagNameNS('*', 'cellXfs')[0];
+      if (cellXfsEl) {
+        const xfEls = cellXfsEl.getElementsByTagNameNS('*', 'xf');
+        for (const xf of xfEls) {
+          const fid = parseInt(xf.getAttribute('fillId') || '0', 10);
+          xfs.push(fills[fid] || { pt: 'none', rgb: '' });
+        }
+      }
+    }
+
+    const isColoredFill = (fill) => {
+      if (!fill || fill.pt !== 'solid') return false;
+      const rgb = (fill.rgb || '').toUpperCase();
+      return rgb !== '' && rgb !== 'FFFFFFFF' && rgb !== '00000000';
+    };
+
+    // 2. Shared Strings
+    const ss = [];
+    const ssDoc = xmlDoc('xl/sharedStrings.xml');
+    if (ssDoc) {
+      const sis = ssDoc.getElementsByTagNameNS('*', 'si');
+      for (const si of sis) {
+        const ts = si.getElementsByTagNameNS('*', 't');
+        let str = '';
+        for (const t of ts) str += t.textContent || '';
+        ss.push(str);
+      }
+    }
+
+    // 3. Workbook & Sheet Relationships
+    const wbDoc = xmlDoc('xl/workbook.xml');
+    const relsDoc = xmlDoc('xl/_rels/workbook.xml.rels');
+    if (!wbDoc || !relsDoc) throw new Error('Excel 檔案缺少工作簿資訊，請確認檔案未損毀。');
+
+    const relMap = new Map();
+    for (const rel of relsDoc.getElementsByTagNameNS('*', 'Relationship')) {
+      relMap.set(rel.getAttribute('Id'), rel.getAttribute('Target'));
+    }
+
+    const sheets = [];
+    for (const sh of wbDoc.getElementsByTagNameNS('*', 'sheet')) {
+      const name = sh.getAttribute('name');
+      const state = sh.getAttribute('state') || 'visible';
+      const rid = sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      let target = relMap.get(rid) || '';
+      if (target.startsWith('/')) target = target.slice(1);
+      if (!target.startsWith('xl/')) target = 'xl/' + target;
+      sheets.push({ name, state, target });
+    }
+
+    const allModels = [];
+    const parsePrice = (raw) => {
+      if (!raw) return null;
+      const num = Number(String(raw).replace(/,/g, '').trim());
+      return Number.isFinite(num) ? Math.round(num) : null;
+    };
+
+    for (const sh of sheets) {
+      if (sh.state === 'hidden' || sh.state === 'veryHidden') continue;
+      const sDoc = xmlDoc(sh.target);
+      if (!sDoc) continue;
+
+      const rowEls = sDoc.getElementsByTagNameNS('*', 'row');
+      const rows = [];
+      for (const rowEl of rowEls) {
+        const rnum = parseInt(rowEl.getAttribute('r') || '0', 10);
+        const vals = {};
+        const fmap = {};
+        const cEls = rowEl.getElementsByTagNameNS('*', 'c');
+        for (const c of cEls) {
+          const ref = c.getAttribute('r') || '';
+          const mCol = ref.match(/^([A-Z]+)/);
+          if (!mCol) continue;
+          const cidx = colLettersToIdx(mCol[1]);
+          const t = c.getAttribute('t') || '';
+          const vEl = c.getElementsByTagNameNS('*', 'v')[0];
+          const isEl = c.getElementsByTagNameNS('*', 'is')[0];
+          let val = '';
+          if (t === 's' && vEl) val = ss[parseInt(vEl.textContent, 10)] || '';
+          else if (t === 'inlineStr' && isEl) val = isEl.textContent || '';
+          else if (vEl) val = vEl.textContent || '';
+          if (val.trim() !== '') vals[cidx] = val.trim();
+          const sIdx = parseInt(c.getAttribute('s') || '0', 10);
+          fmap[cidx] = xfs[sIdx] || { pt: 'none', rgb: '' };
+        }
+        rows.push({ rnum, vals, fmap });
+      }
+
+      let sheetUpdated = '';
+      for (const r of rows.slice(0, 6)) {
+        for (const v of Object.values(r.vals)) {
+          const m = v.match(/更新[:：\s]*(20\d{2}[./-]\d{1,2}[./-]\d{1,2})/);
+          if (m) sheetUpdated = m[1];
+        }
+      }
+
+      const headerIndices = [];
+      rows.forEach((r, idx) => {
+        const joined = Object.values(r.vals).join(' ');
+        if (joined.includes('品項名稱') && (joined.includes('建議售價') || joined.includes('適用等級') || joined.includes('適用 等級'))) {
+          headerIndices.push(idx);
+        }
+      });
+
+      for (let hiPos = 0; hiPos < headerIndices.length; hiPos++) {
+        const hIdx = headerIndices[hiPos];
+        const endIdx = hiPos + 1 < headerIndices.length ? headerIndices[hiPos + 1] : rows.length;
+        const hvals = rows[hIdx].vals;
+
+        let title = sh.name;
+        for (let back = 1; back <= 4; back++) {
+          if (hIdx - back >= 0) {
+            const pvals = rows[hIdx - back].vals;
+            const keys = Object.keys(pvals).map(Number).sort((a, b) => a - b);
+            for (const k of keys) {
+              const v = pvals[k];
+              if (!v.includes('更新') && v.length >= 3 && !v.toUpperCase().includes('NEW')) {
+                title = v.replace(/\s+/g, ' ').trim();
+                break;
+              }
+            }
+            if (title !== sh.name) break;
+          }
+        }
+
+        const cols = {};
+        for (const [kStr, v] of Object.entries(hvals)) {
+          const cidx = Number(kStr);
+          const vc = v.replace(/\s+/g, '');
+          if (vc.includes('類別')) cols.cat = cidx;
+          else if (vc.includes('品牌')) cols.brand = cidx;
+          else if (vc.includes('品項名稱')) cols.name = cidx;
+          else if (vc.includes('件號')) cols.partNo = cidx;
+          else if (vc.includes('規格') || vc.includes('特性')) cols.spec = cidx;
+          else if (vc.includes('適用等級')) cols.gradeStart = cidx;
+          else if (vc.includes('建議售價')) cols.msrpStart = cidx;
+          else if (vc.includes('備註')) cols.note = cidx;
+          else if (vc.includes('業代價')) cols.salesPrice = cidx;
+          // STRICT CONFIDENTIALITY: NEVER map 成本 / 未稅 / 公司價
+        }
+        if (cols.name === undefined || cols.gradeStart === undefined || cols.msrpStart === undefined) continue;
+
+        const subVals = (hIdx + 1 < endIdx) ? rows[hIdx + 1].vals : {};
+        const gradeCols = [];
+        for (let cidx = cols.gradeStart; cidx < cols.msrpStart; cidx++) {
+          const gname = (subVals[cidx] || '').replace(/\s+/g, ' ').trim();
+          if (gname && gname !== '空') gradeCols.push([cidx, gname]);
+        }
+        let msrpTaxCol = cols.msrpStart + 1;
+        for (let cidx = cols.msrpStart; cidx <= cols.msrpStart + 2; cidx++) {
+          if ((subVals[cidx] || '').includes('含稅')) msrpTaxCol = cidx;
+        }
+
+        const items = [];
+        let curCat = '', curBrand = '';
+        for (let rIdx = hIdx + 2; rIdx < endIdx; rIdx++) {
+          const { vals: rvals, fmap: rfmap } = rows[rIdx];
+          if (hiPos + 1 < headerIndices.length && rIdx >= headerIndices[hiPos + 1] - 1) {
+            if (!rvals[cols.partNo] && !rvals[msrpTaxCol]) continue;
+          }
+          const name = (rvals[cols.name] || '').replace(/\s+/g, ' ').trim();
+          const partNo = (rvals[cols.partNo] || '').replace(/\s+/g, ' ').trim();
+          if (!name && !partNo) continue;
+
+          if (cols.cat !== undefined && rvals[cols.cat]) curCat = rvals[cols.cat].replace(/\s+/g, ' ').trim();
+          if (cols.brand !== undefined && rvals[cols.brand]) curBrand = rvals[cols.brand].replace(/\s+/g, ' ').trim();
+          const tagParts = [];
+          for (let tc = 0; tc < (cols.cat ?? 1); tc++) {
+            if (rvals[tc]) {
+              const tv = rvals[tc].replace(/\s+/g, ' ').trim();
+              if (tv !== '其他') tagParts.push(tv);
+            }
+          }
+
+          const msrp = parsePrice(rvals[msrpTaxCol]);
+          const sp = cols.salesPrice !== undefined ? parsePrice(rvals[cols.salesPrice]) : null;
+          if (msrp === null && sp === null && !partNo) continue;
+
+          const g = {};
+          for (const [gc, gname] of gradeCols) {
+            const gv = (rvals[gc] || '').trim();
+            const gf = rfmap[gc];
+            if (['OE', 'PIO', 'PPO', '未試裝', '加熱'].includes(gv)) g[gname] = gv;
+            else if (gv === '√' || isColoredFill(gf)) g[gname] = 'ok';
+            else g[gname] = 'no';
+          }
+
+          items.push({
+            id: `${allModels.length}_${items.length}`,
+            cat: curCat || '一般配件',
+            brand: curBrand,
+            tag: tagParts.join(' ').trim(),
+            name,
+            partNo,
+            spec: cols.spec !== undefined ? (rvals[cols.spec] || '').trim() : '',
+            note: cols.note !== undefined ? (rvals[cols.note] || '').trim() : '',
+            msrp,
+            sp,
+            g
+          });
+        }
+
+        if (items.length === 0) continue;
+        let activeGrades = gradeCols.map((x) => x[1]).filter((gn) => items.some((it) => it.g[gn] !== 'no'));
+        if (activeGrades.length === 0) activeGrades = gradeCols.map((x) => x[1]);
+        items.forEach((it) => {
+          const ng = {};
+          activeGrades.forEach((gn) => { ng[gn] = it.g[gn] || 'no'; });
+          it.g = ng;
+        });
+
+        allModels.push({
+          id: `m${allModels.length}`,
+          title,
+          sheet: sh.name,
+          aliases: getModelAliasesJS(title),
+          updated: sheetUpdated,
+          grades: activeGrades,
+          items
+        });
+      }
+    }
+
+    if (allModels.length === 0) {
+      throw new Error('未能從檔案解析出任何車型配件表，請確認上傳的是「TOYOTA新車用品價格總表_業代查詢版.xlsx」。');
+    }
+
+    const dates = allModels.map((m) => m.updated).filter(Boolean).sort();
+    const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
+    return {
+      sourceFile: file.name,
+      dataVersion: dates[dates.length - 1] || todayStr,
+      importedAt: new Date().toISOString(),
+      models: allModels
+    };
+  }
+
+  function diffDatasets(oldDB, newDB) {
+    const mapItems = (d) => {
+      const m = new Map();
+      d.models.forEach((mod) => {
+        mod.items.forEach((it) => {
+          m.set(`${mod.title}::${normPno(it.partNo) || it.name}`, it);
+        });
+      });
+      return m;
+    };
+    const oldM = mapItems(oldDB);
+    const newM = mapItems(newDB);
+    let added = 0, removed = 0, priceChanged = 0;
+    for (const [k, it] of newM.entries()) {
+      const prev = oldM.get(k);
+      if (!prev) added++;
+      else if (prev.msrp !== it.msrp || prev.sp !== it.sp) priceChanged++;
+    }
+    for (const k of oldM.keys()) {
+      if (!newM.has(k)) removed++;
+    }
+    return { added, removed, priceChanged };
+  }
+
+  // --- Update Center Modal ---
+  function renderUpdateStats() {
+    const totalItems = db.models.reduce((s, m) => s + m.items.length, 0);
+    $('#update-stats').innerHTML = `
+      <div class="stat-card">
+        <div class="stat-k">目前版本狀態</div>
+        <div class="stat-v" style="font-size:14px;color:${isCustomDB ? 'var(--ok-ink)' : 'var(--ink)'};">${isCustomDB ? '本機已更新' : '內建出廠版'}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-k">最新表列日期</div>
+        <div class="stat-v num">${esc(db.dataVersion || '—')}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-k">收錄車型 / 品項</div>
+        <div class="stat-v num">${db.models.length} 款 / ${totalItems} 件</div>
+      </div>
+    `;
+  }
+
+  async function handleXlsxFile(file) {
+    if (!file) return;
+    const prevEl = $('#xlsx-preview');
+    prevEl.style.display = 'block';
+    prevEl.innerHTML = `<div class="callout info">⏳ 正在離線解析 <strong>${esc(file.name)}</strong>（含儲存格底色與各車型分頁）…</div>`;
+    try {
+      const parsed = await parseToyotaXlsx(file);
+      pendingImportedDB = parsed;
+      const totalItems = parsed.models.reduce((s, m) => s + m.items.length, 0);
+      const diff = diffDatasets(db, parsed);
+      prevEl.innerHTML = `
+        <div class="callout ok" style="display:flex;flex-direction:column;gap:8px;">
+          <div><strong>✅ 解析成功！</strong>共偵測 <strong>${parsed.models.length}</strong> 款車型、<strong>${totalItems}</strong> 項配件（表列更新日期：${esc(parsed.dataVersion)}）</div>
+          <div style="font-size:12px;">與目前版本比對：新增 <strong>${diff.added}</strong> 項 · 價格異動 <strong>${diff.priceChanged}</strong> 項 · 移除 <strong>${diff.removed}</strong> 項</div>
+          <div style="display:flex;gap:8px;margin-top:2px;">
+            <button id="btn-confirm-import" class="btn-solid" type="button">套用並儲存至本機</button>
+            <button id="btn-cancel-import" class="btn-outline" type="button">取消</button>
+          </div>
+        </div>
+      `;
+      $('#btn-confirm-import').addEventListener('click', () => {
+        applyNewDB(pendingImportedDB);
+        pendingImportedDB = null;
+        prevEl.style.display = 'none';
+        showToast('資料已更新並儲存！下次離線開啟將直接使用最新版');
+      });
+      $('#btn-cancel-import').addEventListener('click', () => {
+        pendingImportedDB = null;
+        prevEl.style.display = 'none';
+      });
+    } catch (err) {
+      prevEl.innerHTML = `<div class="callout warn"><strong>⚠️ 解析失敗：</strong>${esc(err.message || err)}</div>`;
+    }
+  }
+
+  function applyNewDB(newDB) {
+    db = newDB;
+    isCustomDB = true;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(newDB));
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ p: activePasscode, salt: 'local_custom', custom: true }));
+    } catch (e) {
+      showToast('已套用資料（注意：此瀏覽器無痕模式可能無法永久保存）');
+    }
+    state.cart = [];
+    state.grade = '__ALL__';
+    state.category = '__ALL__';
+    if (!db.models.some((m) => m.id === state.modelId)) {
+      state.modelId = db.models[0].id;
+    }
+    renderUpdateStats();
+    renderAll();
+  }
+
+  async function exportEncryptedDataPack() {
+    const customPass = ($('#reencrypt-pass').value || '').trim();
+    const passToUse = customPass || activePasscode;
+    if (!passToUse) {
+      showToast('請輸入要設定的新通行碼！');
+      return;
+    }
+    const btn = $('#btn-export-enc');
+    btn.disabled = true;
+    btn.textContent = '⏳ 正在進行 AES-256 加密…';
+    try {
+      const payload = await encryptDataset(db, passToUse);
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'data.enc.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast('已匯出最新加密檔 data.enc.json！');
+    } catch (e) {
+      showToast('加密匯出失敗：' + (e.message || e));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🔐 匯出最新加密檔 (data.enc.json)';
+    }
+  }
+
+  function exportJsonBackup() {
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `toyota_accessories_${(db.dataVersion || 'backup').replace(/[./]/g, '-')}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    showToast('已匯出 JSON 資料備份檔');
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderModels();
+    renderGrades();
+    renderCategories();
+    renderItems();
+    renderCart();
+  }
+
+  // --- Event Wiring ---
+  function bindEvents() {
+    const sInput = $('#search-input');
+    const sClear = $('#search-clear');
+
+    sInput.addEventListener('input', () => {
+      state.query = sInput.value;
+      sClear.classList.toggle('visible', state.query.length > 0);
+      renderItems();
+    });
+    sClear.addEventListener('click', () => {
+      sInput.value = '';
+      state.query = '';
+      sClear.classList.remove('visible');
+      renderItems();
+      sInput.focus();
+    });
+
+    $$('.hint-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        sInput.value = chip.dataset.q;
+        state.query = chip.dataset.q;
+        sClear.classList.add('visible');
+        renderItems();
+      });
+    });
+
+    $('#chk-only-ok').addEventListener('change', (e) => {
+      state.onlyOk = e.target.checked;
+      renderItems();
+    });
+    $('#chk-all-models').addEventListener('change', (e) => {
+      state.searchAllModels = e.target.checked;
+      state.category = '__ALL__';
+      renderModels();
+      renderGrades();
+      renderCategories();
+      renderItems();
+    });
+
+    $('#btn-client-mode').addEventListener('click', () => {
+      state.clientMode = !state.clientMode;
+      savePrefs();
+      renderHeader();
+      renderItems();
+      renderCart();
+      if ($('#detail-modal').classList.contains('open')) renderDetailModal();
+      showToast(state.clientMode ? '已切換為「客戶模式」：業代價全面隱藏' : '已恢復顯示業代價');
+    });
+
+    $('#btn-theme').addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      document.body.classList.toggle('dark', state.darkMode);
+      $('#theme-icon').textContent = state.darkMode ? '☀️' : '🌙';
+      savePrefs();
+    });
+
+    // Cart buttons
+    const clearCart = () => {
+      state.cart = [];
+      renderCart();
+      renderItems();
+      showToast('已清空報價單');
+    };
+    $('#btn-clear-cart').addEventListener('click', clearCart);
+    $('#btn-clear-cart-mobile').addEventListener('click', clearCart);
+    $('#btn-copy-client').addEventListener('click', () => copyQuote(false));
+    $('#btn-copy-sales').addEventListener('click', () => copyQuote(true));
+    $('#btn-copy-client-m').addEventListener('click', () => copyQuote(false));
+    $('#btn-copy-sales-m').addEventListener('click', () => copyQuote(true));
+
+    // Detail modal
+    $('#btn-close-detail').addEventListener('click', () => $('#detail-modal').classList.remove('open'));
+    $('#detail-modal').addEventListener('click', (e) => { if (e.target === $('#detail-modal')) $('#detail-modal').classList.remove('open'); });
+    $('#btn-detail-add').addEventListener('click', () => {
+      if (currentDetail) addItemWithComboToCart(currentDetail.modelId, currentDetail.itemId);
+    });
+
+    // Mobile quote drawer
+    $('#btn-open-mobile-quote').addEventListener('click', () => $('#quote-modal').classList.add('open'));
+    $('#btn-close-quote').addEventListener('click', () => $('#quote-modal').classList.remove('open'));
+    $('#quote-modal').addEventListener('click', (e) => { if (e.target === $('#quote-modal')) $('#quote-modal').classList.remove('open'); });
+
+    // Update center modal
+    $('#btn-update').addEventListener('click', () => {
+      renderUpdateStats();
+      $('#update-modal').classList.add('open');
+    });
+    $('#btn-close-update').addEventListener('click', () => $('#update-modal').classList.remove('open'));
+    $('#update-modal').addEventListener('click', (e) => { if (e.target === $('#update-modal')) $('#update-modal').classList.remove('open'); });
+
+    $$('.utab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        $$('.utab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        ['xlsx', 'pack', 'backup'].forEach((id) => {
+          $('#utab-' + id).style.display = tab.dataset.utab === id ? 'flex' : 'none';
+        });
+      });
+    });
+
+    const drop = $('#xlsx-drop');
+    const fileInput = $('#xlsx-file-input');
+    drop.addEventListener('click', () => fileInput.click());
+    drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('dragover'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('dragover'));
+    drop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      drop.classList.remove('dragover');
+      const f = e.dataTransfer.files[0];
+      if (f) handleXlsxFile(f);
+    });
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files[0]) handleXlsxFile(e.target.files[0]);
+      fileInput.value = '';
+    });
+
+    $('#btn-export-enc').addEventListener('click', exportEncryptedDataPack);
+    $('#btn-lock-app').addEventListener('click', () => {
+      lockApp(false);
+      showToast('已鎖定系統');
+    });
+    $('#btn-close-ios-tip').addEventListener('click', () => {
+      $('#ios-tip').classList.remove('show');
+      try { localStorage.setItem('toyota_ios_tip_dismissed', '1'); } catch (e) {}
+    });
+    $('#btn-toggle-pass').addEventListener('click', () => {
+      const inp = $('#pass-input');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+    $('#unlock-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pass = ($('#pass-input').value || '').trim();
+      const errEl = $('#lock-err');
+      const btn = $('#btn-unlock');
+      if (!pass) { errEl.textContent = '請輸入通行碼'; return; }
+      errEl.textContent = '';
+      btn.disabled = true;
+      btn.textContent = '🔓 驗證解密中…';
+      try {
+        const pkg = await fetchEncryptedPackage();
+        const decrypted = await decryptPayload(pkg, pass);
+        activePasscode = pass;
+        builtinDB = decrypted;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(decrypted));
+          localStorage.setItem(SESSION_KEY, JSON.stringify({ p: pass, salt: pkg.salt, custom: false }));
+        } catch (err) {}
+        bootAppWithDB(decrypted, false);
+        showToast('解鎖成功！本機已啟用離線快取');
+      } catch (err) {
+        errEl.textContent = '通行碼錯誤，請確認大小寫後再試一次。';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '解鎖進入系統';
+      }
+    });
+    $('#btn-export-json').addEventListener('click', exportJsonBackup);
+    $('#btn-import-json').addEventListener('click', () => $('#json-file-input').click());
+    $('#json-file-input').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        const parsed = JSON.parse(await f.text());
+        if (!parsed.models || !Array.isArray(parsed.models)) throw new Error('格式不符');
+        applyNewDB(parsed);
+        showToast('已匯入 JSON 資料檔！');
+      } catch (err) {
+        showToast('JSON 檔案格式錯誤');
+      }
+      e.target.value = '';
+    });
+    $('#btn-reset-data').addEventListener('click', async () => {
+      if (!activePasscode) { lockApp(false); return; }
+      try {
+        const pkg = await fetchEncryptedPackage();
+        const fresh = await decryptPayload(pkg, activePasscode);
+        builtinDB = fresh;
+        db = fresh;
+        isCustomDB = false;
+        state.cart = [];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ p: activePasscode, salt: pkg.salt, custom: false }));
+        renderUpdateStats();
+        renderAll();
+        showToast('已還原為雲端初始資料版本');
+      } catch (e) {
+        lockApp(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        $$('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
+      }
+    });
+  }
+
+  bindEvents();
+  initData();
+})();
+</script>
+</body>
+</html>
