@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#111318" />
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<title>TOYOTA 配件查詢系統｜業務操作教學影片（含國語旁白）</title>
+<meta name="description" content="TOYOTA 新車配件離線查詢系統完整語音教學影片，含台灣國語旁白、實機操作動畫與業務日常注意事項說明。" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #0E1015;
+    color: #F3F5F8;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  a { color: inherit; text-decoration: none; }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(18, 21, 28, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid #252A35;
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .logo {
+    width: 30px; height: 30px; border-radius: 8px; background: #EB0A1E;
+    color: #fff; font-weight: 800; font-size: 15px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .brand-title { font-size: 14.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { font-size: 11px; color: #95A0B3; }
+  .back-btn {
+    padding: 7px 12px; border-radius: 9px; background: #1E232D; border: 1px solid #303746;
+    font-size: 12.5px; font-weight: 700; color: #E5E9F0; white-space: nowrap; flex-shrink: 0;
+  }
+  .back-btn:hover { background: #2A3140; }
+
+  /* Layout */
+  .studio {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 16px 14px 48px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 370px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  /* Video Stage Card */
+  .player-card {
+    background: #161922;
+    border: 1px solid #262C39;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Visual Viewport */
+  .stage {
+    position: relative;
+    background: radial-gradient(circle at 50% 25%, #232836 0%, #11141B 75%);
+    min-height: 540px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 16px 14px;
+    overflow: hidden;
+  }
+
+  .chapter-pill {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    z-index: 12;
+    background: rgba(14, 16, 21, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .ch-num {
+    background: #EB0A1E;
+    color: #fff;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+  .warn-badge {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    z-index: 12;
+    background: #F59E0B;
+    color: #111318;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    display: none;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+  }
+  .warn-badge.show { display: inline-flex; align-items: center; gap: 4px; }
+
+  /* Phone Frame Mockup */
+  .phone-shell {
+    position: relative;
+    width: 270px;
+    aspect-ratio: 390 / 844;
+    border-radius: 34px;
+    background: #0B0D11;
+    padding: 8px;
+    border: 2px solid #353C4C;
+    box-shadow: 0 24px 55px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255,255,255,0.06) inset;
+    margin-top: 22px;
+    flex-shrink: 0;
+  }
+  .phone-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 26px;
+    overflow: hidden;
+    background: #F2F4F7;
+  }
+  .phone-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: opacity 0.3s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Custom Graphic Slides (Intro & Summary) inside Phone Screen */
+  .graphic-slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    padding: 22px 18px;
+    background: linear-gradient(160deg, #171B24 0%, #0F1218 100%);
+    color: #fff;
+  }
+  .graphic-slide.show { display: flex; }
+  .g-logo {
+    width: 58px; height: 58px; border-radius: 16px; background: #EB0A1E;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px; font-weight: 900; margin: 0 auto 14px;
+    box-shadow: 0 10px 28px rgba(235, 10, 30, 0.4);
+  }
+  .g-step {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .g-step strong { color: #FF5A67; }
+
+  /* Animated Spotlight Box & Tap Pulse */
+  .spotlight {
+    position: absolute;
+    border: 2.5px solid #EB0A1E;
+    border-radius: 12px;
+    background: rgba(235, 10, 30, 0.12);
+    box-shadow: 0 0 0 4px rgba(235, 10, 30, 0.22), 0 0 22px rgba(235, 10, 30, 0.45);
+    pointer-events: none;
+    opacity: 0;
+    transition: all 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 8;
+  }
+  .spotlight.show { opacity: 1; animation: pulseBorder 1.5s infinite ease-in-out; }
+  @keyframes pulseBorder {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(235, 10, 30, 0.25), 0 0 18px rgba(235, 10, 30, 0.45); }
+    50% { box-shadow: 0 0 0 7px rgba(235, 10, 30, 0.12), 0 0 26px rgba(235, 10, 30, 0.7); }
+  }
+  .spotlight-tag {
+    position: absolute;
+    top: -24px;
+    left: 0;
+    background: #EB0A1E;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  }
+  .tap-dot {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    border-radius: 50%;
+    background: rgba(235, 10, 30, 0.9);
+    border: 2.5px solid #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 9;
+    transition: left 0.4s ease, top 0.4s ease, opacity 0.25s ease;
+  }
+  .tap-dot.show { opacity: 1; }
+  .tap-dot.show::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 2px solid #EB0A1E;
+    animation: tapRipple 1.2s infinite ease-out;
+  }
+  @keyframes tapRipple {
+    0% { transform: scale(0.6); opacity: 1; }
+    100% { transform: scale(1.9); opacity: 0; }
+  }
+
+  /* Play Overlay on Initial Cover */
+  .play-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    background: rgba(11, 13, 18, 0.68);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    transition: opacity 0.25s ease;
+  }
+  .play-overlay.hidden { opacity: 0; pointer-events: none; }
+  .big-play-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #EB0A1E;
+    color: #fff;
+    padding: 14px 26px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 800;
+    box-shadow: 0 12px 32px rgba(235, 10, 30, 0.48);
+    transition: transform 0.15s, background 0.15s;
+  }
+  .big-play-btn:hover { background: #FF1D31; transform: scale(1.03); }
+
+  /* Subtitle Cinema Bar */
+  .subtitle-bar {
+    background: #0B0D12;
+    border-top: 1px solid #222733;
+    padding: 14px 18px;
+    min-height: 82px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .subtitle-text {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.55;
+    max-width: 680px;
+  }
+  .subtitle-hint {
+    font-size: 11.5px;
+    color: #F59E0B;
+    font-weight: 700;
+    margin-top: 4px;
+    min-height: 16px;
+  }
+
+  /* Controls Bar */
+  .controls {
+    background: #141720;
+    border-top: 1px solid #232936;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background: #272D3B;
+    border-radius: 99px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #EB0A1E, #FF4D5E);
+    border-radius: 99px;
+    transition: width 0.25s ease;
+  }
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ctrl-group { display: flex; align-items: center; gap: 6px; }
+  .cbtn {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 9px;
+    background: #202532;
+    border: 1px solid #303748;
+    color: #E8ECF4;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .cbtn:hover { background: #2B3242; }
+  .cbtn.primary { background: #EB0A1E; border-color: #EB0A1E; color: #fff; }
+  .cbtn.primary:hover { background: #C90819; }
+  .cbtn.active { background: rgba(235, 10, 30, 0.2); border-color: #EB0A1E; color: #FF6B77; }
+
+  /* Right Sidebar: Chapter Playlist & Precautions */
+  .side-card {
+    background: #161922;
+    border: 1px solid #262C39;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .side-head {
+    padding: 13px 15px;
+    border-bottom: 1px solid #252B37;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .side-title { margin: 0; font-size: 14.5px; font-weight: 800; }
+  .chapter-list { display: flex; flex-direction: column; max-height: 460px; overflow-y: auto; }
+  .ch-item {
+    text-align: left;
+    padding: 11px 14px;
+    border-bottom: 1px solid #202531;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    transition: background 0.14s;
+  }
+  .ch-item:last-child { border-bottom: none; }
+  .ch-item:hover { background: #1E2330; }
+  .ch-item.active { background: rgba(235, 10, 30, 0.14); border-left: 3px solid #EB0A1E; }
+  .ch-idx {
+    width: 24px; height: 24px; border-radius: 7px; background: #252B39;
+    color: #B4BECE; font-size: 11.5px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+  }
+  .ch-item.active .ch-idx { background: #EB0A1E; color: #fff; }
+  .ch-name { font-size: 13px; font-weight: 700; color: #F3F5F8; line-height: 1.35; }
+  .ch-desc { font-size: 11.5px; color: #8F99AB; margin-top: 2px; }
+
+  .tip-box {
+    margin-top: 14px;
+    background: #161922;
+    border: 1px solid #262C39;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 12.5px;
+    color: #B9C2D1;
+    line-height: 1.65;
+  }
+  .tip-box strong { color: #fff; }
+
+  /* Full Script Accordion */
+  .script-panel {
+    max-width: 1180px;
+    margin: 0 auto 36px;
+    padding: 0 14px;
+  }
+  .script-card {
+    background: #161922;
+    border: 1px solid #262C39;
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .script-row {
+    padding: 10px 0;
+    border-bottom: 1px solid #222733;
+    font-size: 13px;
+    color: #CBD3E0;
+  }
+  .script-row:last-child { border-bottom: none; }
+  .script-row strong { color: #FF6B77; display: block; margin-bottom: 3px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(16px);
+    background: #EB0A1E; color: #fff; padding: 10px 16px; border-radius: 10px;
+    font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 90;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 900px) {
+    .studio { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 12px 10px 32px; }
+    .stage { min-height: 500px; padding: 14px 10px 12px; }
+    .phone-shell { width: 246px; }
+    .subtitle-text { font-size: 14.5px; }
+    .chapter-list { max-height: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">T</div>
+      <div style="min-width:0;">
+        <div class="brand-title">TOYOTA 配件系統｜操作教學影片</div>
+        <div class="brand-sub">含台灣國語語音旁白 · 實機操作示範與業務注意事項</div>
+      </div>
+    </div>
+    <a class="back-btn" href="./index.html">← 返回查詢 APP</a>
+  </div>
+</header>
+
+<main class="studio">
+  <!-- Main Video Player -->
+  <section class="player-card">
+    <div class="stage">
+      <div class="chapter-pill">
+        <span class="ch-num" id="stage-ch-num">01 / 09</span>
+        <span id="stage-ch-title">開場與加入手機桌面</span>
+      </div>
+      <div id="warn-badge" class="warn-badge">⚠️ 業務必看注意事項</div>
+
+      <div class="phone-shell">
+        <div class="phone-screen">
+          <img id="phone-img" class="phone-img" src="./tutorial-img/s02_lock.webp" alt="APP 操作示範畫面" />
+
+          <!-- Slide 1: Intro & Add to Home Screen Graphic -->
+          <div id="graphic-intro" class="graphic-slide show">
+            <div class="g-logo">T</div>
+            <div style="text-align:center;font-size:17px;font-weight:900;margin-bottom:4px;">TOYOTA 新車配件查詢</div>
+            <div style="text-align:center;font-size:11.5px;color:#9CA6B8;margin-bottom:16px;">業務日常離線報價神器（永久免費）</div>
+            <div class="g-step"><strong>iPhone：</strong>用 <b>Safari</b> 開啟 → 下方「分享 ⬆️」→「加入主畫面」</div>
+            <div class="g-step"><strong>Android：</strong>用 <b>Chrome</b> 開啟 → 右上角選單 →「安裝應用程式」</div>
+            <div class="g-step"><strong>離線秒開：</strong>裝好後開飛航模式、地下室無訊號也能照常查價！</div>
+          </div>
+
+          <!-- Slide 9: Summary Checklist Graphic -->
+          <div id="graphic-outro" class="graphic-slide">
+            <div class="g-logo" style="width:48px;height:48px;font-size:24px;margin-bottom:10px;">✓</div>
+            <div style="text-align:center;font-size:16px;font-weight:900;margin-bottom:12px;">日常業務 4 大黃金守則</div>
+            <div class="g-step"><strong>1. 查價先勾「只看可安裝」</strong><br/>自動避開 OE 原廠標配，絕不誤推</div>
+            <div class="g-step"><strong>2. 紅標組合一律看「搭配後總價」</strong><br/>必搭線材與電子後視鏡 GPS 不漏報</div>
+            <div class="g-step"><strong>3. 客戶在旁先點 👁️ 客戶模式</strong><br/>全面隱藏業代價，商談零失誤</div>
+            <div class="g-step"><strong>4. 價格由管理者統一更新</strong><br/>有網路時重開即自動同步最新版</div>
+          </div>
+
+          <!-- Dynamic Spotlight & Tap Finger -->
+          <div id="spotlight" class="spotlight"><span id="spotlight-tag" class="spotlight-tag"></span></div>
+          <div id="tap-dot" class="tap-dot"></div>
+        </div>
+      </div>
+
+      <!-- Initial Big Play Button Overlay -->
+      <div id="play-overlay" class="play-overlay">
+        <div style="font-size:13px;color:#CBD3E0;margin-bottom:12px;font-weight:600;">
+          全片 9 個章節（約 2 分 30 秒）· 自動播放操作動畫與國語旁白
+        </div>
+        <button id="btn-big-play" class="big-play-btn" type="button">
+          <span>▶</span>
+          <span>開始播放教學影片（含國語旁白）</span>
+        </button>
+        <div style="font-size:11.5px;color:#8F99AB;margin-top:12px;">
+          提示：手機請確認側邊靜音開關已關閉，即可聽見清晰台灣國語語音
+        </div>
+      </div>
+    </div>
+
+    <!-- Synchronized Subtitle Bar -->
+    <div class="subtitle-bar">
+      <div id="subtitle-text" class="subtitle-text">點擊上方「開始播放」，即可透過國語語音旁白一步步了解日常業務操作與注意事項。</div>
+      <div id="subtitle-hint" class="subtitle-hint"></div>
+    </div>
+
+    <!-- Video Controls -->
+    <div class="controls">
+      <div id="progress-track" class="progress-track" title="點擊跳轉進度">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-group">
+          <button id="btn-prev" class="cbtn" type="button" title="上一章">⏮ 上一章</button>
+          <button id="btn-play" class="cbtn primary" type="button">▶ 播放</button>
+          <button id="btn-next" class="cbtn" type="button" title="下一章">下一章 ⏭</button>
+        </div>
+        <div class="ctrl-group">
+          <button id="btn-voice" class="cbtn active" type="button" title="開啟或關閉語音旁白">🔊 旁白開</button>
+          <button id="btn-speed" class="cbtn" type="button" title="切換語音播放速度">1.0x</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right Sidebar: Chapters + Sharing Tips -->
+  <aside>
+    <div class="side-card">
+      <div class="side-head">
+        <h2 class="side-title">🎬 教學章節目錄（點擊可跳轉）</h2>
+        <span style="font-size:11.5px;color:#8F99AB;">共 9 章</span>
+      </div>
+      <div id="chapter-list" class="chapter-list"></div>
+    </div>
+
+    <div class="tip-box">
+      <strong>💡 如何分享給營業所同事或在早會播放？</strong><br/>
+      • <strong>直接丟連結到 LINE 群組</strong>：同事點開即可在手機上直接聽旁白看示範（示範畫面已做價格去識別化，不外洩真實業代價）。<br/>
+      • <strong>想存成影片檔傳 LINE？</strong>在 iPhone 控制中心開啟內建 <strong>「螢幕錄影」</strong>，切回本頁按「▶ 開始播放」，就能把畫面連同國語旁白一起錄成 MP4 影片！<br/>
+      • <strong>早會大螢幕投影</strong>：用電腦瀏覽器開啟本頁播放，隨時可點右側目錄跳回重點章節講解。
+    </div>
+  </aside>
+</main>
+
+<!-- Full Script for Morning Briefing Reference -->
+<section class="script-panel">
+  <div class="script-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+      <div>
+        <h2 style="margin:0;font-size:15px;font-weight:800;">📄 完整教學旁白逐字稿（早會口頭說明小抄）</h2>
+        <div style="font-size:12px;color:#8F99AB;margin-top:2px;">若早會時想由您親自口頭解說，可直接參考或複製下方逐字稿</div>
+      </div>
+      <button id="btn-copy-script" class="cbtn" type="button">📋 一鍵複製完整逐字稿</button>
+    </div>
+    <div id="script-list"></div>
+  </div>
+</section>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  // 9 Chapters with synchronized sub-steps, spotlights (percent coords on 390x844 phone screen), tap dots & Taiwan Mandarin narration
+  const CHAPTERS = [
+    {
+      id: 1,
+      title: '開場與加入手機桌面',
+      shortDesc: '如何安裝成獨立 APP，開飛航模式也能用',
+      isWarning: false,
+      graphic: 'intro',
+      steps: [
+        {
+          text: '各位業務夥伴大家好！歡迎使用 TOYOTA 新車配件離線查詢系統，這支工具永久免費，不用開 Excel，也不怕展間或地下室沒訊號。',
+          hint: '永久免費 · 斷網秒開 · 專為業務日常商談設計'
+        },
+        {
+          text: '第一次使用時，iPhone 請務必用 Safari 開啟網址，點下方的「分享」再按「加入主畫面」；Android 請用 Chrome 點「安裝應用程式」。',
+          hint: '⚠️ iPhone 切記用 Safari 加入主畫面，不要只停在 LINE 內建瀏覽器'
+        },
+        {
+          text: '加到桌面後，就會出現專屬的紅色 T 字圖示，點開就是全螢幕獨立 APP，開飛航模式一樣能順暢查詢！',
+          hint: '桌面獨立圖示 · 飛航模式離線可用'
+        }
+      ]
+    },
+    {
+      id: 2,
+      title: '通行碼解鎖與保密注意事項',
+      shortDesc: '分權限加密登入，只需輸入一次',
+      isWarning: true,
+      img: './tutorial-img/s02_lock.webp',
+      steps: [
+        {
+          text: '打開 APP 後會先看到加密鎖定畫面，請輸入主管提供的「營業所專屬通行碼」，注意英文大小寫要完全相符。',
+          hint: '首次輸入後手機自動記住，日後免重打',
+          spot: { x: 10, y: 46, w: 80, h: 16, tag: '輸入通行碼並解鎖' },
+          tap: { x: 50, y: 58 }
+        },
+        {
+          text: '這裡有第一個重要提醒：這組通行碼與系統裡的業代價屬於營業所內部機密，請務必妥善保管，絕對不要將通行碼外流給非內部人員。',
+          hint: '🔒 保密提醒：通行碼切勿外流，主管換密碼後舊手機會自動上鎖',
+          spot: { x: 10, y: 24, w: 80, h: 20, tag: 'AES-256 營業所內部加密保護' }
+        }
+      ]
+    },
+    {
+      id: 3,
+      title: '下拉選單快速選車型與等級',
+      shortDesc: '勾選「只看可安裝」避免誤推原廠標配',
+      isWarning: false,
+      img: './tutorial-img/s03_dropdown.webp',
+      steps: [
+        {
+          text: '進入系統後，針對手機單手操作設計了精簡的下拉選單。第一步先在左上角「選擇車型」，接著在右上角選擇客戶要買的「車型等級」。',
+          hint: '手機精簡下拉選單 · 一指切換 19 款車型與所有等級',
+          spot: { x: 4, y: 19, w: 92, h: 10, tag: '1. 先選車型與等級' },
+          tap: { x: 26, y: 25 }
+        },
+        {
+          text: '選完等級後，強烈建議把右邊的「只看可安裝」打勾！系統會直接依據原廠表格底色，自動過濾掉不適用與原廠已經 OE 標配的項目。',
+          hint: '✅ 實戰必勾「只看可安裝」，絕不誤推原廠已標配（OE）項目',
+          spot: { x: 63, y: 30, w: 32, h: 7, tag: '2. 必勾「只看可安裝」' },
+          tap: { x: 79, y: 33.5 }
+        },
+        {
+          text: '往下滑就能直接看到該等級可安裝的每樣配件，建議售價與業代價一目了然。',
+          hint: '即時顯示 ✓ 可安裝 標籤與建議售價／業代價',
+          spot: { x: 3, y: 42, w: 94, h: 33, tag: '清晰配件卡片與價格' }
+        }
+      ]
+    },
+    {
+      id: 4,
+      title: '車型簡稱與快搜技巧',
+      shortDesc: '輸入 CC 環景、YC 導航、RAV4 EM 一秒查價',
+      isWarning: false,
+      img: './tutorial-img/s04_search.webp',
+      steps: [
+        {
+          text: '商談現場如果趕時間，不用慢慢找選單！直接點最上方的搜尋框，輸入大家平常習慣的車型簡稱加上配件名稱就好。',
+          hint: '支援簡稱：CC、YC、RAV4、Altis、CS、TA、TAV、BZ、阿法、皇冠',
+          spot: { x: 4, y: 8.5, w: 92, h: 6.5, tag: '直接打「CC 環景」或「RAV4 EM」' },
+          tap: { x: 40, y: 11.5 }
+        },
+        {
+          text: '例如直接輸入「CC 環景」，系統會自動幫您定位到 Corolla Cross 並篩出全景影像與 PVM 錄影盒；也可以直接點下方「常用快搜」標籤一秒查詢。',
+          hint: '一鍵快搜：電子後視鏡、環景、導航、HUD、行車紀錄器、重低音、電控',
+          spot: { x: 4, y: 15, w: 92, h: 4.5, tag: '常用快搜標籤一秒定位' }
+        }
+      ]
+    },
+    {
+      id: 5,
+      title: '⚠️ 注意事項一：總價優先與必搭配件',
+      shortDesc: '看懂紅色「必搭組合」標籤，報價絕不漏線材',
+      isWarning: true,
+      img: './tutorial-img/s05_combo_detail.webp',
+      steps: [
+        {
+          text: '接下來是報價最重要的注意事項！像智聯導航、盲點偵測、重低音或電控系統，都需要額外搭配線材、圖資或左右分件。',
+          hint: '⚠️ 凡看到紅色「必搭組合」標籤，代表須多件搭配安裝',
+          spot: { x: 5, y: 12, w: 90, h: 12, tag: '標示搭配件數與型號' }
+        },
+        {
+          text: '為了避免業務同仁不小心只報到主機單價而虧錢，本系統嚴格採用「總價優先原則」：第一區塊最醒目顯示的就是搭配後的完整總金額！',
+          hint: '★ 第一區塊永遠是「搭配後總價（含稅）」，報價看這裡最準！',
+          spot: { x: 4, y: 24, w: 92, h: 19, tag: '第一區塊：最優先顯示搭配後總價' },
+          tap: { x: 50, y: 34 }
+        },
+        {
+          text: '往下滑動第二區塊則有各分件與件號明細，按最下方「整組加入菜單」時，系統會自動把所有必搭配件一次帶進去，完全不怕漏報。',
+          hint: '點「整組加入菜單」自動帶入全部分件',
+          spot: { x: 46, y: 90, w: 50, h: 7.5, tag: '一鍵整組加入菜單' },
+          tap: { x: 72, y: 93.5 }
+        }
+      ]
+    },
+    {
+      id: 6,
+      title: '⚠️ 注意事項二：電子後視鏡 GPS 必搭規則',
+      shortDesc: '無內建 GPS 車型系統已強制計入 GPS 套件',
+      isWarning: true,
+      img: './tutorial-img/s06_emirror_gps.webp',
+      steps: [
+        {
+          text: '第二個常見報價地雷就是電子後視鏡！部分車型的電子後視鏡本身沒有內建 GPS 測速提醒，例如 RAV4、Camry、bZ4X 或 Sienna。',
+          hint: '🟡 無內建 GPS 之車型，一律須加計 GPS 超速警示升級套件',
+          spot: { x: 4, y: 24, w: 92, h: 19, tag: '已自動加計 GPS 套件的總價' }
+        },
+        {
+          text: '系統會自動幫您判斷：該車型若需搭配 GPS 超速警示升級套件，就會直接加進上方總價並跳出黃色提醒；若是 Carmax Pro 1.0 等不需加購的車型，則維持單件報價，絕不會算錯。',
+          hint: '系統自動依車型把關，絕不跨車型錯算',
+          spot: { x: 4, y: 44, w: 92, h: 12, tag: '黃色 GPS 必搭提醒說明' }
+        }
+      ]
+    },
+    {
+      id: 7,
+      title: '配件菜單與「建議售價／業代價」雙版複製',
+      shortDesc: '一鍵切換菜單版本，直接貼上 LINE 報價給客戶',
+      isWarning: false,
+      img: './tutorial-img/s07_quote_menu.webp',
+      steps: [
+        {
+          text: '當客戶一次詢問多樣配件時，把每樣配件都點「加入菜單」，最後點螢幕最下方的黑色橫條打開「配件菜單」。',
+          hint: '多項 CAN 商品加入時，系統還會自動共用一條 CAN 轉接線不重複計費！',
+          spot: { x: 4, y: 31, w: 92, h: 8, tag: '打開配件菜單總覽' }
+        },
+        {
+          text: '菜單上方可以直接切換「建議售價菜單」或「業代價菜單」，即時查看搭配後的總金額與所有分件明細，也可以微調數量。',
+          hint: '一鍵切換預覽：建議售價菜單 vs 業代價菜單',
+          spot: { x: 3, y: 38, w: 94, h: 17, tag: '上方切換模式 · 總價優先顯示' },
+          tap: { x: 72, y: 41 }
+        },
+        {
+          text: '最下方有兩個專屬複製鈕：要傳給客戶看就按紅色的「複製建議售價菜單」，保證絕不露出業代價；要自己留底或開專案菜單就按黑色的「複製業代價菜單」，還能自由勾選要不要附上建議售價對照，貼到 LINE 就完成報價！',
+          hint: '📋 紅鈕複製給客戶（零露價）｜💼 黑鈕複製業代價菜單',
+          spot: { x: 3, y: 83, w: 94, h: 16, tag: '雙版菜單一鍵複製貼 LINE' },
+          tap: { x: 50, y: 90 }
+        }
+      ]
+    },
+    {
+      id: 8,
+      title: '⚠️ 注意事項三：客戶在旁防露價模式',
+      shortDesc: '商談給客戶看手機前，務必先按右上角 👁️',
+      isWarning: true,
+      img: './tutorial-img/s08_client_mode.webp',
+      steps: [
+        {
+          text: '第三個日常業務必學防呆神技！在營業所商談時，經常需要把手機或平板轉過去給客戶看配件規格與建議售價。',
+          hint: '⚠️ 把手機給客戶看之前，務必先點右上角「眼睛圖示」',
+          spot: { x: 66, y: 1, w: 12, h: 6, tag: '點此開啟「客戶模式」' },
+          tap: { x: 72, y: 4 }
+        },
+        {
+          text: '只要點一下右上角的眼睛圖示開啟「客戶模式」，畫面上所有的業代價、底部總價以及業代價菜單按鈕都會瞬間全面隱藏，只留下建議售價！講完再點一下就能恢復。',
+          hint: '🙈 客戶模式開啟後：全畫面僅顯示建議售價，零誤露風險',
+          spot: { x: 4, y: 47, w: 92, h: 16, tag: '業代價已全面隱藏，放心給客戶看' }
+        }
+      ]
+    },
+    {
+      id: 9,
+      title: '價格自動更新與日常 4 大守則',
+      shortDesc: '由管理者統一維護更新，同事零負擔',
+      isWarning: false,
+      graphic: 'outro',
+      steps: [
+        {
+          text: '最後說明更新方式：為了確保全營業所報價一致，一般同事的畫面上不會有更新或修改按鈕，所有新車價格表會由管理者統一更新。',
+          hint: '無須手動整理 Excel · 價格表統一由管理者維護'
+        },
+        {
+          text: '大家只要平常在有網路時打開 APP，系統就會在背景自動檢查並同步最新價格表。請記得剛剛的四大守則：勾選只看可安裝、紅標看總價、客戶在旁開客戶模式、報價雙版菜單秒複製。祝大家成交順利、業績長紅！',
+          hint: '🎉 教學完成！點右上角「返回查詢 APP」立即開始使用'
+        }
+      ]
+    }
+  ];
+
+  let curCh = 0;
+  let curStep = 0;
+  let isPlaying = false;
+  let voiceEnabled = true;
+  let rateIndex = 1;
+  const RATES = [0.9, 1.0, 1.15, 1.25];
+  let stepTimer = null;
+  let selectedVoice = null;
+
+  const $ = (s) => document.querySelector(s);
+  const totalSteps = CHAPTERS.reduce((s, c) => s + c.steps.length, 0);
+
+  function showToast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  function pickTaiwanVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    if (voices.length === 0) return null;
+    // Prefer high quality Taiwan Mandarin voices (zh-TW / Mei-Jia / HsiaoChen / Yating / Google 國語)
+    const zhTW = voices.filter((v) => /zh[-_]?tw/i.test(v.lang));
+    if (zhTW.length > 0) {
+      return zhTW.find((v) => /Mei-Jia|HsiaoChen|HsiaoYu|Google|Yating|美佳/i.test(v.name)) || zhTW[0];
+    }
+    const zhAny = voices.filter((v) => /^zh/i.test(v.lang));
+    return zhAny[0] || null;
+  }
+
+  if ('speechSynthesis' in window) {
+    selectedVoice = pickTaiwanVoice();
+    window.speechSynthesis.onvoiceschanged = () => {
+      selectedVoice = pickTaiwanVoice();
+    };
+  }
+
+  function getGlobalStepIndex(chIdx, stIdx) {
+    let idx = 0;
+    for (let i = 0; i < chIdx; i++) idx += CHAPTERS[i].steps.length;
+    return idx + stIdx;
+  }
+
+  function renderChapterList() {
+    $('#chapter-list').innerHTML = CHAPTERS.map((ch, idx) => `
+      <button class="ch-item ${idx === curCh ? 'active' : ''}" data-ch="${idx}" type="button">
+        <span class="ch-idx">${String(idx + 1).padStart(2, '0')}</span>
+        <div style="min-width:0;">
+          <div class="ch-name">${ch.title}</div>
+          <div class="ch-desc">${ch.shortDesc}</div>
+        </div>
+      </button>
+    `).join('');
+
+    $('#chapter-list').querySelectorAll('.ch-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.ch);
+        jumpTo(idx, 0, true);
+      });
+    });
+  }
+
+  function renderFullScript() {
+    $('#script-list').innerHTML = CHAPTERS.map((ch, idx) => `
+      <div class="script-row">
+        <strong>${String(idx + 1).padStart(2, '0')}. ${ch.title}</strong>
+        <div>${ch.steps.map((s) => s.text).join('')}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderScene() {
+    const ch = CHAPTERS[curCh];
+    const st = ch.steps[curStep];
+
+    $('#stage-ch-num').textContent = `${String(curCh + 1).padStart(2, '0')} / ${String(CHAPTERS.length).padStart(2, '0')}`;
+    $('#stage-ch-title').textContent = ch.title;
+    $('#warn-badge').classList.toggle('show', !!ch.isWarning);
+
+    // Graphic vs Screenshot
+    const imgEl = $('#phone-img');
+    const gIntro = $('#graphic-intro');
+    const gOutro = $('#graphic-outro');
+    gIntro.classList.toggle('show', ch.graphic === 'intro');
+    gOutro.classList.toggle('show', ch.graphic === 'outro');
+    if (ch.img) {
+      imgEl.style.display = 'block';
+      if (imgEl.getAttribute('src') !== ch.img) {
+        imgEl.style.opacity = '0.35';
+        imgEl.setAttribute('src', ch.img);
+        imgEl.onload = () => { imgEl.style.opacity = '1'; };
+      } else {
+        imgEl.style.opacity = '1';
+      }
+    } else {
+      imgEl.style.display = 'none';
+    }
+
+    // Spotlight & Tap indicator
+    const spotEl = $('#spotlight');
+    const tapEl = $('#tap-dot');
+    if (st.spot && ch.img) {
+      spotEl.style.left = st.spot.x + '%';
+      spotEl.style.top = st.spot.y + '%';
+      spotEl.style.width = st.spot.w + '%';
+      spotEl.style.height = st.spot.h + '%';
+      $('#spotlight-tag').textContent = st.spot.tag || '';
+      $('#spotlight-tag').style.display = st.spot.tag ? 'inline-block' : 'none';
+      // Keep tag inside screen if spotlight is near very top
+      $('#spotlight-tag').style.top = st.spot.y < 8 ? 'calc(100% + 5px)' : '-24px';
+      spotEl.classList.add('show');
+    } else {
+      spotEl.classList.remove('show');
+    }
+
+    if (st.tap && ch.img) {
+      tapEl.style.left = st.tap.x + '%';
+      tapEl.style.top = st.tap.y + '%';
+      tapEl.classList.add('show');
+    } else {
+      tapEl.classList.remove('show');
+    }
+
+    // Subtitles & Progress
+    $('#subtitle-text').textContent = st.text;
+    $('#subtitle-hint').textContent = st.hint || '';
+
+    const gIdx = getGlobalStepIndex(curCh, curStep);
+    const pct = ((gIdx + 1) / totalSteps) * 100;
+    $('#progress-fill').style.width = pct.toFixed(1) + '%';
+
+    // Active chapter highlight
+    $('#chapter-list').querySelectorAll('.ch-item').forEach((el, idx) => {
+      el.classList.toggle('active', idx === curCh);
+    });
+    const activeItem = $('#chapter-list .ch-item.active');
+    if (activeItem) activeItem.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  function stopSpeechAndTimers() {
+    clearTimeout(stepTimer);
+    stepTimer = null;
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+  }
+
+  function updatePlayButtons() {
+    $('#btn-play').textContent = isPlaying ? '⏸ 暫停' : '▶ 播放';
+    if (isPlaying) $('#play-overlay').classList.add('hidden');
+  }
+
+  function advanceNextStep() {
+    if (!isPlaying) return;
+    const ch = CHAPTERS[curCh];
+    if (curStep + 1 < ch.steps.length) {
+      curStep += 1;
+      playCurrentStep();
+    } else if (curCh + 1 < CHAPTERS.length) {
+      curCh += 1;
+      curStep = 0;
+      playCurrentStep();
+    } else {
+      // Finished all 9 chapters
+      isPlaying = false;
+      updatePlayButtons();
+      showToast('🎉 教學影片播放完畢！');
+    }
+  }
+
+  function playCurrentStep() {
+    stopSpeechAndTimers();
+    renderScene();
+    if (!isPlaying) return;
+
+    const text = CHAPTERS[curCh].steps[curStep].text;
+    const rate = RATES[rateIndex];
+    const fallbackMs = Math.max(3800, Math.round((text.length * 235) / rate));
+
+    if (voiceEnabled && 'speechSynthesis' in window) {
+      try {
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.lang = 'zh-TW';
+        utt.rate = rate;
+        utt.pitch = 1.0;
+        if (!selectedVoice) selectedVoice = pickTaiwanVoice();
+        if (selectedVoice) utt.voice = selectedVoice;
+
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(stepTimer);
+          if (isPlaying) {
+            stepTimer = setTimeout(advanceNextStep, 450);
+          }
+        };
+        utt.onend = done;
+        utt.onerror = () => {
+          // If speech engine blocked/failed, fall back smoothly to reading timer
+          if (!settled && isPlaying) {
+            settled = true;
+            stepTimer = setTimeout(advanceNextStep, fallbackMs);
+          }
+        };
+        // Safety watchdog in case mobile browser pauses onend callback
+        stepTimer = setTimeout(done, fallbackMs + 9000);
+        window.speechSynthesis.speak(utt);
+        return;
+      } catch (e) {}
+    }
+
+    // Silent subtitle playback mode
+    stepTimer = setTimeout(advanceNextStep, fallbackMs);
+  }
+
+  function startPlayback() {
+    isPlaying = true;
+    $('#play-overlay').classList.add('hidden');
+    updatePlayButtons();
+    playCurrentStep();
+  }
+
+  function pausePlayback() {
+    isPlaying = false;
+    stopSpeechAndTimers();
+    updatePlayButtons();
+  }
+
+  function jumpTo(chIdx, stIdx, autoPlay) {
+    curCh = Math.max(0, Math.min(CHAPTERS.length - 1, chIdx));
+    curStep = Math.max(0, Math.min(CHAPTERS[curCh].steps.length - 1, stIdx));
+    if (autoPlay) {
+      isPlaying = true;
+      $('#play-overlay').classList.add('hidden');
+      updatePlayButtons();
+      playCurrentStep();
+    } else {
+      stopSpeechAndTimers();
+      renderScene();
+    }
+  }
+
+  // Event Wiring
+  $('#btn-big-play').addEventListener('click', () => {
+    curCh = 0; curStep = 0;
+    startPlayback();
+  });
+
+  $('#btn-play').addEventListener('click', () => {
+    if (isPlaying) pausePlayback();
+    else {
+      if (curCh === CHAPTERS.length - 1 && curStep === CHAPTERS[curCh].steps.length - 1) {
+        curCh = 0; curStep = 0;
+      }
+      startPlayback();
+    }
+  });
+
+  $('#btn-prev').addEventListener('click', () => {
+    const target = curCh > 0 ? curCh - 1 : 0;
+    jumpTo(target, 0, isPlaying);
+  });
+  $('#btn-next').addEventListener('click', () => {
+    const target = curCh + 1 < CHAPTERS.length ? curCh + 1 : 0;
+    jumpTo(target, 0, isPlaying);
+  });
+
+  $('#btn-voice').addEventListener('click', () => {
+    voiceEnabled = !voiceEnabled;
+    $('#btn-voice').textContent = voiceEnabled ? '🔊 旁白開' : '🔇 靜音字幕';
+    $('#btn-voice').classList.toggle('active', voiceEnabled);
+    if (isPlaying) playCurrentStep();
+  });
+
+  $('#btn-speed').addEventListener('click', () => {
+    rateIndex = (rateIndex + 1) % RATES.length;
+    $('#btn-speed').textContent = RATES[rateIndex] + 'x';
+    if (isPlaying) playCurrentStep();
+  });
+
+  $('#progress-track').addEventListener('click', (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(0.999, (e.clientX - rect.left) / rect.width));
+    let targetGlobal = Math.floor(ratio * totalSteps);
+    for (let i = 0; i < CHAPTERS.length; i++) {
+      if (targetGlobal < CHAPTERS[i].steps.length) {
+        jumpTo(i, targetGlobal, isPlaying);
+        return;
+      }
+      targetGlobal -= CHAPTERS[i].steps.length;
+    }
+  });
+
+  $('#btn-copy-script').addEventListener('click', async () => {
+    const txt = [
+      '【TOYOTA 新車配件查詢系統｜業務操作教學與注意事項】',
+      '教學影片網址：https://ag99778.github.io/toyota-accessories-pwa/tutorial.html',
+      '系統正式網址：https://ag99778.github.io/toyota-accessories-pwa/',
+      '',
+      ...CHAPTERS.map((ch, idx) => `${idx + 1}. ${ch.title}\n${ch.steps.map((s) => '   ' + s.text).join('\n')}`)
+    ].join('\n\n');
+    try {
+      await navigator.clipboard.writeText(txt);
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    showToast('✅ 已複製完整教學旁白逐字稿！');
+  });
+
+  window.addEventListener('beforeunload', stopSpeechAndTimers);
+
+  renderChapterList();
+  renderFullScript();
+  renderScene();
+})();
+</script>
+</body>
+</html>
