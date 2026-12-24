@@ -1,12 +1,20 @@
-const CACHE_NAME = 'toyota-acc-pwa-v2';
+const CACHE_NAME = 'toyota-acc-pwa-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './tutorial.html',
   './manifest.json',
   './data.enc.json',
   './icon-180.png',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './tutorial-img/s02_lock.webp',
+  './tutorial-img/s03_dropdown.webp',
+  './tutorial-img/s04_search.webp',
+  './tutorial-img/s05_combo_detail.webp',
+  './tutorial-img/s06_emirror_gps.webp',
+  './tutorial-img/s07_quote_menu.webp',
+  './tutorial-img/s08_client_mode.webp'
 ];
 
 self.addEventListener('install', (event) => {
