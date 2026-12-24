@@ -1,4 +1,4 @@
-const CACHE_NAME = 'toyota-acc-pwa-v1';
+const CACHE_NAME = 'toyota-acc-pwa-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -30,8 +30,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first with offline cache fallback so updates arrive automatically when online,
-  // and Airplane Mode always serves instantaneously from cache.
   event.respondWith(
     fetch(event.request)
       .then((resp) => {
