@@ -933,7 +933,7 @@
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 
-  /* Admin Photo Recognition Trial Styles */
+  /* Admin Photo Recognition Trial Styles (Zero-API Local OCR + Live Text) */
   .icon-btn.scan-btn {
     background: var(--brand-soft);
     border-color: var(--brand-border);
@@ -951,26 +951,52 @@
     overflow: hidden;
     border: 1px solid var(--border);
     background: var(--surface-2);
-    max-height: 220px;
+    max-height: 210px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   .scan-preview-wrap img {
     max-width: 100%;
-    max-height: 220px;
+    max-height: 210px;
     object-fit: contain;
     display: block;
   }
+  .ocr-prog-wrap {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--pio-bg);
+    border: 1px solid var(--pio-border);
+    color: var(--pio-ink);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .ocr-prog-track {
+    width: 100%;
+    height: 7px;
+    background: rgba(29, 78, 216, 0.16);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .ocr-prog-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--brand);
+    border-radius: 99px;
+    transition: width 0.2s ease;
+  }
   .scan-textarea {
     width: 100%;
-    min-height: 110px;
+    min-height: 112px;
     padding: 10px 12px;
     border-radius: 11px;
     border: 1.5px solid var(--border);
     background: var(--surface-2);
     color: var(--ink);
-    font-size: 14px;
+    font-size: 14.5px;
     line-height: 1.5;
     resize: vertical;
     outline: none;
@@ -1012,20 +1038,6 @@
     border-radius: 9px;
     padding: 8px 9px;
   }
-  .key-pill-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 9px 11px;
-    border-radius: 10px;
-    background: var(--ok-bg);
-    border: 1px solid var(--ok-border);
-    color: var(--ok-ink);
-    font-size: 12px;
-    font-weight: 700;
-  }
-
   @media (max-width: 960px) {
     .app-shell { grid-template-columns: minmax(0, 1fr); padding: 10px 10px calc(92px + env(safe-area-inset-bottom, 0px)); }
     .quote-panel { display: none; }
@@ -1256,51 +1268,32 @@
 </div>
 
 <!-- Admin-Only Console Modal (Never shown to standard users) -->
-<!-- Admin-Only Photo & Quote Recognition Modal (Trial) -->
+<!-- Admin-Only Zero-API Photo & Quote Recognition Modal (Trial) -->
 <div id="scan-modal" class="modal-backdrop" role="dialog" aria-modal="true">
   <div class="modal-box" style="max-width:720px;">
     <div class="modal-head">
       <div>
-        <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
-          <h2 style="margin:0;font-size:16.5px;font-weight:800;">📷 拍照識別比價系統</h2>
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;flex-wrap:wrap;">
+          <h2 style="margin:0;font-size:16.5px;font-weight:800;">📷 免 API 拍照識別比價</h2>
           <span class="badge badge-combo">管理者限定試用</span>
+          <span class="badge badge-ok">零額度上限</span>
         </div>
-        <div style="font-size:12px;color:var(--ink-3);">拍下他家業代比較表、電子 DM 或手寫單，自動比對車型等級、抓 OE 標配並核算總價</div>
+        <div style="font-size:12px;color:var(--ink-3);">全程在手機本機運算，完全不接外部 API，開放全團隊使用也永久免費不限次</div>
       </div>
       <button id="btn-close-scan" class="modal-close" type="button" aria-label="關閉">✕</button>
     </div>
 
     <div class="modal-body">
       <div class="update-tabs" style="padding-bottom:8px;">
-        <button class="utab active" data-stab="photo" type="button">📷 AI 拍照深度識別（手寫/DM最強）</button>
-        <button class="utab" data-stab="text" type="button">⚡ 純離線貼字比價（免Key立即可測）</button>
+        <button class="utab active" data-stab="photo" type="button">📷 直接拍照 / 選圖（本機 OCR）</button>
+        <button class="utab" data-stab="text" type="button">✍️ 手寫單 / 原況文字快貼</button>
       </div>
 
-      <!-- Scan Tab 1: AI Vision Photo Recognition (Free Google AI Studio Key) -->
+      <!-- Track 1: Zero-API On-Device Open-Source OCR (Tesseract.js WASM) -->
       <div id="stab-photo" style="display:flex;flex-direction:column;gap:10px;">
-        <div id="ai-key-ready" class="key-pill-row hidden">
-          <span id="ai-key-status-text">✅ 已就緒：Gemini 免費視覺引擎（僅存於本機）</span>
-          <button id="btn-edit-key" type="button" style="text-decoration:underline;font-weight:700;font-size:12px;">變更設定</button>
-        </div>
-
-        <div id="ai-key-panel" class="callout info" style="display:flex;flex-direction:column;gap:8px;">
-          <div>
-            <strong>🆓 免付費設定（NT$0・免綁信用卡）：</strong>手寫單與複雜 DM 需要高強度視覺模型，請至
-            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--brand);font-weight:800;text-decoration:underline;">Google AI Studio</a>
-            免費建立 API Key 貼在下方（<strong>切勿綁定帳單／信用卡</strong>，達免費配額只會暫停絕不扣款；金鑰僅存在您這支手機本機）。
-          </div>
-          <div style="display:grid;grid-template-columns:minmax(0,1fr) 155px;gap:6px;">
-            <input id="ai-api-key" class="form-input" type="password" placeholder="貼上免費 Gemini API Key (AIza...)" style="height:38px;font-size:13.5px;" autocomplete="off" />
-            <select id="ai-model-select" class="app-select" style="height:38px;font-size:12.5px;">
-              <option value="gemini-2.5-flash">gemini-2.5-flash (推薦)</option>
-              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (高配額)</option>
-              <option value="gemini-2.5-pro">gemini-2.5-pro (深度推理)</option>
-            </select>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button id="btn-save-key" class="btn-dark" type="button" style="height:34px;font-size:12.5px;">儲存至本機</button>
-            <button id="btn-clear-key" class="btn-outline" type="button" style="height:34px;font-size:12.5px;">清除金鑰</button>
-          </div>
+        <div class="callout info">
+          <strong>📷 適合電子 DM、印刷比較表、LINE 截圖：</strong>直接在您手機本機跑開源 OCR（免任何 API 與額度），首次使用會自動快取繁中字庫（約 12MB），之後斷網也能離線識別！<br/>
+          <span style="font-size:11.5px;opacity:0.9;">💡 若為潦草手寫紙本單，建議改用右側「✍️ 手寫單 / 原況文字快貼」借用 iPhone／Android 手機系統晶片掃描更精準。</span>
         </div>
 
         <div class="scan-photo-actions">
@@ -1310,27 +1303,53 @@
           <input id="inp-gallery" type="file" accept="image/*" style="display:none;" />
         </div>
 
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;">
+          <input type="checkbox" id="chk-ocr-enhance" checked style="accent-color:var(--brand);margin:0;" />
+          <span>自動高對比去噪強化（翻拍紙本／白底表格推薦開啟；深色底 DM 可取消）</span>
+        </label>
+
         <div id="scan-preview-wrap" class="scan-preview-wrap hidden">
-          <img id="scan-preview-img" alt="待識別報價單預覽" />
+          <img id="scan-preview-img" alt="待識別圖片預覽" />
         </div>
 
-        <button id="btn-run-ai-scan" class="btn-solid hidden" type="button" style="height:44px;font-size:14.5px;">
-          🔍 開始 AI 深度識別與核算比價
+        <button id="btn-run-local-ocr" class="btn-solid hidden" type="button" style="height:44px;font-size:14.5px;">
+          🔍 開始本機拍照辨識與核算（免 API）
         </button>
-        <div id="scan-ai-status" style="display:none;"></div>
+
+        <div id="ocr-prog-wrap" class="ocr-prog-wrap">
+          <div style="display:flex;justify-content:space-between;gap:8px;">
+            <span id="ocr-prog-label">準備載入本機 OCR 引擎…</span>
+            <span id="ocr-prog-pct" class="num">0%</span>
+          </div>
+          <div class="ocr-prog-track"><div id="ocr-prog-fill" class="ocr-prog-fill"></div></div>
+        </div>
+
+        <!-- Editable OCR output box so manager can fix 1-2 OCR typos in 1 second -->
+        <div id="ocr-edit-wrap" class="hidden" style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ink-3);font-weight:700;">
+            <span>📝 本機 OCR 讀出文字（若有少數錯字可直接微調後重算）</span>
+            <button id="btn-recalc-ocr" type="button" style="color:var(--brand);font-weight:800;">🔄 重新比對核算</button>
+          </div>
+          <textarea id="ocr-raw-text" class="scan-textarea" style="min-height:86px;font-size:13px;"></textarea>
+        </div>
       </div>
 
-      <!-- Scan Tab 2: 100% Offline Smart Quote Text Parser (Zero Key Required) -->
+      <!-- Track 2: Zero-API Handwritten / Phone Native Live Text Fast Paste -->
       <div id="stab-text" style="display:none;flex-direction:column;gap:10px;">
         <div class="callout ok">
-          <strong>⚡ 零設定、斷網即用：</strong>直接貼上 LINE 轉傳的他家配件單文字，或用 iPhone 相機「原況文字」複製的印刷／手寫內容，本機 0.1 秒自動識別車型、等級、比對價格、補齊必搭套件並抓出原廠已標配（OE）項目！
+          <strong>✍️ 手寫單最強免 API 做法（借用手機晶片原況文字）：</strong><br/>
+          • <strong>拍手寫紙本單</strong>：點一下下方輸入框 → 再點游標選 iPhone 內建 <strong>「掃描文字」</strong>直接開相機掃進去！<br/>
+          • <strong>LINE 截圖 / 相簿照片</strong>：長按照片文字複製後，直接按下方紅色按鈕一鍵貼上並秒算總價！
         </div>
+        <button id="btn-paste-and-scan" class="btn-solid" type="button" style="height:44px;font-size:14.5px;">
+          📋 一鍵貼上剪貼簿並立即比價
+        </button>
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
           <button id="btn-demo-rav4" class="hint-chip" type="button">🧪 測試範例 1：RAV4 旗艦手寫單</button>
           <button id="btn-demo-cc" class="hint-chip" type="button">🧪 測試範例 2：CC 尊爵（含 OE 陷阱）</button>
         </div>
-        <textarea id="offline-scan-text" class="scan-textarea" placeholder="貼上配件清單文字，例如：&#10;RAV4 HEV旗艦&#10;1. 電子後視鏡&#10;2. JBL重低音&#10;3. 安全電控&#10;4. 3M極黑隔熱紙&#10;對方總價：65000"></textarea>
-        <button id="btn-run-offline-scan" class="btn-solid" type="button" style="height:44px;font-size:14.5px;">
+        <textarea id="offline-scan-text" class="scan-textarea" placeholder="點此使用 iPhone 鍵盤「掃描文字」，或貼上他家業代清單：&#10;RAV4 HEV旗艦&#10;1. 電子後視鏡&#10;2. JBL重低音&#10;3. 安全電控&#10;4. 3M極黑隔熱紙&#10;對方總價：65000"></textarea>
+        <button id="btn-run-offline-scan" class="btn-dark" type="button" style="height:42px;font-size:14px;">
           ⚡ 立即離線解析與核算比價
         </button>
       </div>
@@ -2975,46 +2994,62 @@
 
 
   // =========================================================================
-  // Admin-Only Photo & Quote Recognition Engine (AI Vision + Offline Parser)
+  // Admin-Only Zero-API Photo & Quote Recognition Engine (Local OCR + Live Text)
   // =========================================================================
-  const AI_KEY_STORAGE = 'toyota_acc_admin_gemini_key_v1';
-  const AI_MODEL_STORAGE = 'toyota_acc_admin_gemini_model_v1';
+  const EXT_KEYWORDS = ['隔熱紙', '3m', 'fsk', '桑馬克', '舒熱佳', '丹龍', '冰鑽', '極黑', '鍍膜', '包膜', '犀牛皮', '避光墊', '蜂巢踏墊', '防水踏墊', '海馬踏墊', '晴雨窗', '美容', '打蠟', '乙式', '丙式', '保險', '領牌', '規費', 'e-tag', 'etag', '快譯通', 'mio', '趴趴走', 'papago', '響尾蛇', '測速器', '南極星', '征服者', '全車隔音', '底盤防鏽'];
 
-  const EXT_KEYWORDS = ['隔熱紙', '3m', 'fsk', '桑馬克', '舒熱佳', '丹龍', '冰鑽', '極黑', 'kt', '鍍膜', '包膜', '犀牛皮', '避光墊', '蜂巢踏墊', '防水踏墊', '海馬踏墊', '晴雨窗', '美容', '打蠟', '乙式', '丙式', '保險', '領牌', '規費', 'e-tag', 'etag', '行車記錄器副廠', '快譯通', 'mio', '趴趴走', 'papago', '響尾蛇', '測速器', '南極星', '征服者', '全車隔音', '底盤防鏽', '抬頭副廠', '迎賓踏板副廠', '行李廂防水托盤副廠'];
+  const OCR_TYPO_MAP = [
+    [/後視[境竟錦鏡]/g, '後視鏡'],
+    [/[還環][景影竟]/g, '環景'],
+    [/36O/gi, '360'],
+    [/盲[點區]偵[側測]/g, '盲點偵測'],
+    [/[言盲]點/g, '盲點'],
+    [/重[氐低][音晉]/g, '重低音'],
+    [/行車[紀記][綠錄]/g, '行車紀錄'],
+    [/抬頭[顧願顯]示/g, '抬頭顯示'],
+    [/電控[糸系]統/g, '電控系統'],
+    [/踏[熱塾墊]/g, '踏墊'],
+    [/E[\-\s]?M[il1]rr[o0]r/gi, 'E-Mirror'],
+    [/M[il1]rr[o0]r\s*P[il1]us/gi, 'Mirror Plus'],
+    [/R\s*A\s*V\s*4/gi, 'RAV4'],
+    [/A\s*L\s*T\s*I\s*S/gi, 'ALTIS'],
+    [/H\s*U\s*D/gi, 'HUD'],
+    [/P\s*V\s*M/gi, 'PVM'],
+    [/J\s*B\s*L/gi, 'JBL'],
+    [/G\s*P\s*S/gi, 'GPS'],
+    [/[（]/g, '('],
+    [/[）]/g, ')']
+  ];
 
   let scanState = {
-    photoDataUrl: '',
-    photoBase64: '',
+    rawFile: null,
+    processedDataUrl: '',
     modelId: '',
     grade: '__ALL__',
     competitorTotal: null,
-    aiNotes: '',
-    rows: [] // [{ id, rawText, query, competitorPrice, isNonFactory, matchedItemId, candidates: [{item, score}], checked, reason }]
+    sourceNote: '',
+    rows: []
   };
 
-  function getSavedAiKey() {
-    try { return (localStorage.getItem(AI_KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
-  }
-  function getSavedAiModel() {
-    try { return localStorage.getItem(AI_MODEL_STORAGE) || 'gemini-2.5-flash'; } catch (e) { return 'gemini-2.5-flash'; }
-  }
-
-  function renderAiKeyState() {
-    const key = getSavedAiKey();
-    const model = getSavedAiModel();
-    $('#ai-model-select').value = model;
-    if (key) {
-      $('#ai-key-ready').classList.remove('hidden');
-      $('#ai-key-panel').style.display = 'none';
-      $('#ai-key-status-text').textContent = `✅ 已就緒：${model}（免費額度 · 金鑰僅存本機）`;
-      $('#ai-api-key').value = key;
-    } else {
-      $('#ai-key-ready').classList.add('hidden');
-      $('#ai-key-panel').style.display = 'flex';
-    }
+  let tesseractLoadPromise = null;
+  function ensureTesseractLoaded() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (tesseractLoadPromise) return tesseractLoadPromise;
+    tesseractLoadPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      s.async = true;
+      s.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('OCR 引擎初始化失敗'));
+      s.onerror = () => {
+        tesseractLoadPromise = null;
+        reject(new Error('首次載入本機 OCR 引擎需要網路連線（載入快取後即可離線使用）；若目前完全無網路，請改用「手寫單 / 原況文字快貼」分頁。'));
+      };
+      document.head.appendChild(s);
+    });
+    return tesseractLoadPromise;
   }
 
-  function compressImageToJpeg(file, maxEdge = 1600, quality = 0.85) {
+  function preprocessImageForOcr(file, enhanceContrast) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = () => reject(new Error('讀取圖片失敗'));
@@ -3022,6 +3057,7 @@
         const img = new Image();
         img.onerror = () => reject(new Error('圖片格式無法解析'));
         img.onload = () => {
+          const maxEdge = 1800;
           let w = img.width, h = img.height;
           if (Math.max(w, h) > maxEdge) {
             const scale = maxEdge / Math.max(w, h);
@@ -3031,12 +3067,27 @@
           const canvas = document.createElement('canvas');
           canvas.width = w;
           canvas.height = h;
-          const ctx = canvas.getContext('2d');
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
           ctx.fillStyle = '#FFFFFF';
           ctx.fillRect(0, 0, w, h);
           ctx.drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', quality);
-          resolve({ dataUrl, base64: dataUrl.split(',')[1] });
+
+          if (enhanceContrast) {
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const d = imgData.data;
+            const contrast = 1.42;
+            const intercept = 128 * (1 - contrast);
+            for (let i = 0; i < d.length; i += 4) {
+              const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              let v = lum * contrast + intercept;
+              if (v > 218) v = 255; // clean light paper background
+              else if (v < 35) v = 0;
+              else v = Math.max(0, Math.min(255, v));
+              d[i] = d[i + 1] = d[i + 2] = v;
+            }
+            ctx.putImageData(imgData, 0, 0);
+          }
+          resolve(canvas.toDataURL('image/png'));
         };
         img.src = reader.result;
       };
@@ -3044,21 +3095,50 @@
     });
   }
 
+  function normalizeOcrText(raw) {
+    let s = String(raw || '');
+    // Convert full-width ASCII to half-width
+    s = s.replace(/[\uFF01-\uFF5E]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/\u3000/g, ' ');
+    // Remove spurious spaces between CJK characters that OCR often inserts
+    s = s.replace(/([\u4e00-\u9fff])\s+([\u4e00-\u9fff])/g, '$1$2');
+    s = s.replace(/([\u4e00-\u9fff])\s+([\u4e00-\u9fff])/g, '$1$2');
+    for (const [re, rep] of OCR_TYPO_MAP) s = s.replace(re, rep);
+    return s;
+  }
+
+  function fuzzyPartNoMatch(queryUp, partNoUp) {
+    if (!partNoUp || partNoUp.length < 8) return false;
+    if (queryUp.includes(partNoUp)) return true;
+    // Tolerate OCR confusion O<->0, I/L<->1 inside part numbers
+    const fold = (x) => x.replace(/O/g, '0').replace(/[IL]/g, '1');
+    const fq = fold(queryUp);
+    const fp = fold(partNoUp);
+    if (fq.includes(fp)) return true;
+    // Allow 1-char mismatch on candidate alphanumeric tokens of matching length
+    const toks = fq.match(/[A-Z0-9]{8,14}/g) || [];
+    for (const t of toks) {
+      if (Math.abs(t.length - fp.length) > 1) continue;
+      const len = Math.min(t.length, fp.length);
+      let diff = Math.abs(t.length - fp.length);
+      for (let i = 0; i < len; i++) {
+        if (t[i] !== fp[i]) diff++;
+        if (diff > 1) break;
+      }
+      if (diff <= 1) return true;
+    }
+    return false;
+  }
+
   function scoreCandidateItem(model, item, queryText, grade) {
-    const q = (queryText || '').toLowerCase().trim();
+    const q = normalizeOcrText(queryText || '').toLowerCase().trim();
     if (!q) return 0;
     const nameL = (item.name || '').toLowerCase();
-    const pnoL = (item.partNo || '').toLowerCase();
+    const pnoUp = normPno(item.partNo);
     const specL = (item.spec || '').toLowerCase();
     let score = 0;
 
-    // 1. Exact part number match (highest confidence)
-    const pnoMatches = q.match(/[a-z][0-9a-z]{7,13}/gi) || [];
-    for (const pm of pnoMatches) {
-      if (pnoL.includes(pm.toLowerCase())) score += 100;
-    }
+    if (pnoUp && fuzzyPartNoMatch(q.toUpperCase(), pnoUp)) score += 105;
 
-    // 2. Direct substring & token overlap with synonym expansion
     const cleaned = q.replace(/[()（）【】\[\]：:，,、\/\-+＋]/g, ' ');
     const tokens = cleaned.split(/\s+/).filter((t) => t.length >= 1);
     const expanded = new Set();
@@ -3066,7 +3146,6 @@
       if (t.length >= 2) expanded.add(t);
       expandSearchTerms(t).forEach((w) => { if (w.length >= 2) expanded.add(w); });
     }
-    // Also add 2-char Chinese n-grams from query for fuzzy matching (e.g. "抬頭顯示", "盲點偵測", "電子後視鏡")
     const cjkRuns = q.match(/[\u4e00-\u9fff]{2,}/g) || [];
     for (const run of cjkRuns) {
       expanded.add(run);
@@ -3078,12 +3157,11 @@
       else if (specL.includes(term)) score += 3;
     }
 
-    // Boost exact keyword intent
-    if ((q.includes('電子後視鏡') || /\bem\b|e-mirror|mirror/.test(q)) && isEMirrorItem(item)) score += 45;
+    if ((q.includes('電子後視鏡') || /\bem\b|e-mirror|mirror|流媒體/.test(q)) && isEMirrorItem(item)) score += 45;
     if ((q.includes('電子後視鏡') || /\bem\b/.test(q)) && item.name.includes('下擺')) score -= 40;
     if ((q.includes('環景') || q.includes('pvm') || q.includes('360')) && (nameL.includes('環景') || nameL.includes('全景') || nameL.includes('pvm'))) score += 35;
     if (q.includes('錄影盒') && nameL.includes('錄影盒')) score += 25;
-    if ((q.includes('重低音')) && nameL.includes('重低音') && nameL.includes('喇叭')) score += 35;
+    if (q.includes('重低音') && nameL.includes('重低音') && nameL.includes('喇叭')) score += 35;
     if ((q.includes('喇叭') && !q.includes('重低音')) && nameL.includes('喇叭組')) score += 30;
     if ((q.includes('導航') || q.includes('智聯') || q.includes('車機')) && (nameL.includes('智聯') || nameL.includes('導航'))) score += 28;
     if ((q.includes('盲點') || q.includes('盲區') || q.includes('bsm')) && (nameL.includes('盲區') || nameL.includes('adas'))) score += 35;
@@ -3100,46 +3178,39 @@
     if ((q.includes('倒車影像') || q.includes('倒車顯影')) && nameL.includes('倒車影像')) score += 35;
     if ((q.includes('後座娛樂') || q.includes('rse')) && nameL.includes('後座娛樂')) score += 35;
 
-    // Avoid picking pure sub-accessories (wires/services/GPS kit) as the primary match unless explicitly queried
     if (/轉接線|三通線|圖資服務|通信服務|資訊服務費|配件包|升級套件/.test(item.name)) {
       const explicitSub = /轉接線|三通線|圖資|通信|服務費|配件包|gps/.test(q);
       if (!explicitSub && !nameL.includes('智聯')) score -= 18;
     }
 
-    // Prefer items applicable to selected grade (or OE so we can warn!)
     if (grade && grade !== '__ALL__' && item.g) {
       const st = item.g[grade];
       if (st === 'ok' || st === '加熱') score += 6;
-      else if (st === 'OE') score += 4; // Keep OE visible so admin catches competitor padding!
+      else if (st === 'OE') score += 4;
       else if (st === 'no') score -= 4;
     }
-
     return score;
   }
 
   function isLikelyExternalAccessory(text) {
     const t = (text || '').toLowerCase();
-    // If explicitly mentions CARMAX/TGA/JBL/E-Mirror/PVM/HUD/CAN/原廠, treat as factory
     if (/carmax|tga|jbl|e-mirror|mirror plus|pvm|hud|can|智聯|原廠|車美仕/.test(t)) return false;
     return EXT_KEYWORDS.some((kw) => t.includes(kw));
   }
 
   function findBestModelByText(text) {
-    const up = (text || '').toUpperCase();
-    // Check explicit full model names first (longer first)
+    const up = normalizeOcrText(text || '').toUpperCase();
     const sortedModels = [...db.models].sort((a, b) => b.title.length - a.title.length);
     for (const m of sortedModels) {
       const base = m.title.replace(/\s*20\d{2}MY?/i, '').trim().toUpperCase();
       if (base.length >= 3 && up.includes(base)) return m;
     }
-    // Check aliases with word/CJK boundary awareness
-    const low = (text || '').toLowerCase();
+    const low = up.toLowerCase();
     for (const m of db.models) {
       for (const al of (m.aliases || [])) {
         const a = al.toLowerCase();
         if (/^[a-z0-9]+$/.test(a)) {
-          const re = new RegExp(`(^|[^a-z0-9])${a}([^a-z0-9]|$)`, 'i');
-          if (re.test(low)) return m;
+          if (new RegExp(`(^|[^a-z0-9])${a}([^a-z0-9]|$)`, 'i').test(low)) return m;
         } else if (low.includes(a)) {
           return m;
         }
@@ -3150,14 +3221,12 @@
 
   function findBestGradeForModel(model, text) {
     if (!model || !text) return '__ALL__';
-    const norm = (s) => s.toUpperCase().replace(/\s+/g, '');
+    const norm = (s) => normalizeOcrText(s).toUpperCase().replace(/\s+/g, '');
     const tNorm = norm(text);
-    // Match longest grade name first (e.g. "HEV旗艦" before "旗艦")
     const sorted = [...model.grades].sort((a, b) => b.length - a.length);
     for (const g of sorted) {
       if (tNorm.includes(norm(g))) return g;
     }
-    // Partial match (e.g., "油電旗艦" -> "HEV 旗艦", "尊爵" -> "尊爵" or "HEV 尊爵")
     const isHev = /HEV|油電|HYBRID/i.test(text);
     for (const g of sorted) {
       const gClean = g.replace(/HEV|2\.0|\(選\)|4WD|\(雙色\)/gi, '').replace(/\s+/g, '');
@@ -3192,7 +3261,6 @@
       row.candidates = scored;
       if (scored.length > 0) {
         row.matchedItemId = scored[0].item.id;
-        // Auto-uncheck if OE standard equipment on this grade (still highlighted prominently in amber!)
         const st = (grade !== '__ALL__' && scored[0].item.g) ? scored[0].item.g[grade] : 'ok';
         row.checked = (st !== 'OE');
       } else {
@@ -3203,16 +3271,15 @@
     }
   }
 
-  function parseOfflineQuoteText(rawText) {
-    const text = (rawText || '').trim();
+  function parseQuoteTextEngine(rawText, sourceLabel) {
+    const text = normalizeOcrText(rawText || '').trim();
     if (!text) return null;
 
     const model = findBestModelByText(text);
     const grade = findBestGradeForModel(model, text);
 
-    // Try extracting competitor total price
     let competitorTotal = null;
-    const totMatch = text.match(/(?:對方|他家|總價|合計|總計|報價|共計)[^\d]{0,8}([\d,]{4,7})/);
+    const totMatch = text.match(/(?:對方|他家|總價|合計|總計|報價|共計|小計)[^\d]{0,8}([\d,]{4,7})/);
     if (totMatch) competitorTotal = Number(totMatch[1].replace(/,/g, ''));
 
     const lines = text.split(/[\n、，,;；]+/).map((s) => s.trim()).filter(Boolean);
@@ -3220,27 +3287,28 @@
     const modelBase = model.title.replace(/\s*20\d{2}MY?/i, '').trim().toLowerCase();
 
     for (let i = 0; i < lines.length; i++) {
-      let ln = lines[i].replace(/^\d+[.)、\s]+/, '').replace(/^[•·\-*✅☑️✓●○]+\s*/, '').trim();
+      let ln = lines[i].replace(/^\d+[.)、\s]+/, '').replace(/^[•·\-*✅☑️✓●○\[\]□■]+\s*/, '').trim();
       if (!ln || ln.length < 2) continue;
-      if (/^(?:對方|他家|總價|合計|總計|報價|共計)/.test(ln)) continue;
+      // Filter pure noise lines from OCR (dates, phone numbers, pure symbols/digits)
+      if (/^[\d\s\-/:.,$NT元]+$/.test(ln)) continue;
+      if (/^09\d{2}[\-\s]?\d{3}[\-\s]?\d{3}$/.test(ln)) continue;
+      if (/^(?:對方|他家|總價|合計|總計|報價|共計|小計|日期|電話|業代|客戶|姓名|備註)/.test(ln)) continue;
 
-      // Skip line if it ONLY states car model & grade
       const lnStripped = ln.toLowerCase().replace(/\s+/g, '');
       const onlyModelHeader = (
         (lnStripped.includes(modelBase.replace(/\s+/g, '')) || (model.aliases || []).some((a) => lnStripped.startsWith(a.toLowerCase()))) &&
-        ln.length <= 16 &&
-        !/(環景|後視鏡|em|pvm|hud|盲點|盲區|電控|喇叭|重低音|踏墊|導航|紀錄|記錄|尾門|清淨|拉桿|充電|燈|隔熱)/i.test(ln)
+        ln.length <= 18 &&
+        !/(環景|後視鏡|em|pvm|hud|盲點|盲區|電控|喇叭|重低音|踏墊|導航|紀錄|記錄|尾門|清淨|拉桿|充電|燈|隔熱|智聯)/i.test(ln)
       );
       if (onlyModelHeader) continue;
 
-      // Extract optional line price
       let linePrice = null;
       const pm = ln.match(/\$?\s*([\d,]{3,6})\s*元?$/);
       if (pm) {
         linePrice = Number(pm[1].replace(/,/g, ''));
         ln = ln.replace(pm[0], '').trim();
       }
-      if (!ln) continue;
+      if (!ln || ln.length < 2) continue;
 
       const ext = isLikelyExternalAccessory(ln);
       rows.push({
@@ -3251,127 +3319,96 @@
         isNonFactory: ext,
         matchedItemId: '',
         candidates: [],
-        checked: !ext,
-        reason: ext ? '研判為外廠／非總表項目' : ''
+        checked: !ext
       });
     }
 
-    return { model, grade, competitorTotal, aiNotes: '', rows };
+    return { model, grade, competitorTotal, sourceNote: sourceLabel, rows };
   }
 
-  async function runGeminiVisionScan() {
-    const apiKey = getSavedAiKey();
-    const aiModel = getSavedAiModel();
-    if (!apiKey) {
-      showToast('請先貼上免費的 Google AI Studio API Key！');
-      $('#ai-key-panel').style.display = 'flex';
+  function applyParsedTextToScan(rawText, sourceLabel) {
+    const parsed = parseQuoteTextEngine(rawText, sourceLabel);
+    if (!parsed) {
+      showToast('未偵測到文字內容，請重新拍照或貼上清單。');
       return;
     }
-    if (!scanState.photoBase64) {
-      showToast('請先拍照或選取一張報價單／DM 照片！');
-      return;
-    }
+    scanState.modelId = parsed.model.id;
+    scanState.grade = parsed.grade;
+    scanState.competitorTotal = parsed.competitorTotal;
+    scanState.sourceNote = parsed.sourceNote;
+    scanState.rows = parsed.rows;
+    rematchScanRows();
+    renderScanResults();
+  }
 
-    const btn = $('#btn-run-ai-scan');
-    const stEl = $('#scan-ai-status');
+  async function runLocalOcrOnPhoto() {
+    if (!scanState.rawFile) {
+      showToast('請先拍照或選取一張圖片！');
+      return;
+    }
+    const btn = $('#btn-run-local-ocr');
+    const progWrap = $('#ocr-prog-wrap');
+    const progLabel = $('#ocr-prog-label');
+    const progPct = $('#ocr-prog-pct');
+    const progFill = $('#ocr-prog-fill');
+
     btn.disabled = true;
-    btn.textContent = '⏳ AI 正在深度判讀照片（車型、手寫文字、配件）…';
-    stEl.style.display = 'block';
-    stEl.innerHTML = `<div class="callout info">🤖 正在使用 <strong>${esc(aiModel)}</strong> 分析影像內容，請稍候約 3–8 秒…</div>`;
-
-    // Build compact model/grade catalog hint so Gemini maps Taiwanese sales abbreviations accurately
-    const modelCatalog = db.models.map((m) => `${m.title} [簡稱:${(m.aliases || []).join('/')}] (等級:${m.grades.join('、')})`).join('\n');
-
-    const prompt = `你是台灣 TOYOTA 營業所資深配件稽核專家。請仔細閱讀這張圖片（可能是他家業代報價單、電子 DM、印刷比較表、LINE 截圖或手寫配件清單，可能包含塗改、打勾記號、口語簡稱）。
-
-請辨識以下資訊並嚴格回傳 JSON（不要輸出任何 Markdown 或多餘文字）：
-1. sourceType: 圖片類型（"手寫單" | "電子DM" | "印刷比較表" | "聊天截圖"）
-2. detectedModel: 從下方 TOYOTA 車型清單中選出最符合的完整名稱（若看不出請填 ""）
-3. detectedGrade: 從該車型等級清單中選出最符合的等級（若看不出請填 ""）
-4. competitorTotal: 若圖中有標示對方配件總價（數字），填整數；否則填 null
-5. notes: 簡短提醒（例如手寫塗改處、辨識模糊處、或圖片重點，50字內）
-6. items: 圖片中「有被選取／勾選／列出的」所有配件陣列，每項包含：
-   - rawText: 圖片上的原始文字
-   - normalizedQuery: 轉換成標準 TOYOTA 配件關鍵字或件號（例如：EM/流媒體 -> "電子後視鏡"、360/環景 -> "環景影像"、抬頭 -> "HUD"、BSM/盲點 -> "盲區偵測"、速控/防盜 -> "智慧型安全電控系統"、4G/導航 -> "智聯升級套件"、腳踢 -> "感應尾門"、前後行車記錄器 -> "行車紀錄器"）
-   - competitorPrice: 若該項旁有單價填整數，否則 null
-   - isNonFactory: 若明顯是外廠非車美仕／非TOYOTA新車用品表項目（如 3M/FSK 隔熱紙、鍍膜、避光墊、海馬踏墊、乙式保險、領牌費、行車記錄器副廠）請填 true，否則 false
-   - reason: 15字內判斷依據
-
-TOYOTA 車型與等級清單：
-${modelCatalog}
-
-回傳 JSON 格式：
-{"sourceType":"","detectedModel":"","detectedGrade":"","competitorTotal":null,"notes":"","items":[{"rawText":"","normalizedQuery":"","competitorPrice":null,"isNonFactory":false,"reason":""}]}`;
+    btn.textContent = '⏳ 本機 OCR 辨識中（免 API）…';
+    progWrap.style.display = 'flex';
+    progLabel.textContent = '正在進行影像去噪與對比強化…';
+    progPct.textContent = '5%';
+    progFill.style.width = '5%';
 
     try {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(aiModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const resp = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: 'image/jpeg', data: scanState.photoBase64 } }
-            ]
-          }],
-          generationConfig: {
-            temperature: 0.1,
-            responseMimeType: 'application/json'
-          }
-        })
+      const enhance = $('#chk-ocr-enhance').checked;
+      const processed = await preprocessImageForOcr(scanState.rawFile, enhance);
+      scanState.processedDataUrl = processed;
+
+      progLabel.textContent = '載入開源本機 OCR 引擎（僅首次下載）…';
+      progPct.textContent = '15%';
+      progFill.style.width = '15%';
+
+      const Tesseract = await ensureTesseractLoaded();
+      const result = await Tesseract.recognize(processed, 'chi_tra+eng', {
+        logger: (m) => {
+          if (!m || typeof m.progress !== 'number') return;
+          const pct = Math.min(99, Math.round(15 + m.progress * 84));
+          progPct.textContent = pct + '%';
+          progFill.style.width = pct + '%';
+          if (m.status === 'loading language traineddata') progLabel.textContent = '下載繁中字庫至手機快取（僅首次，之後離線可用）…';
+          else if (m.status === 'initializing api' || m.status === 'initializing tesseract') progLabel.textContent = '初始化本機 OCR 引擎…';
+          else if (m.status === 'recognizing text') progLabel.textContent = '🔍 正在本機辨識圖片文字與件號…';
+        }
       });
 
-      const data = await resp.json();
-      if (!resp.ok) {
-        const errMsg = data?.error?.message || `HTTP ${resp.status}`;
-        throw new Error(errMsg);
+      const rawOcr = normalizeOcrText(result?.data?.text || '').trim();
+      progPct.textContent = '100%';
+      progFill.style.width = '100%';
+      progLabel.textContent = '✅ 本機 OCR 辨識完成！已自動套用 TOYOTA 錯字修正與比價。';
+
+      $('#ocr-raw-text').value = rawOcr;
+      $('#ocr-edit-wrap').classList.remove('hidden');
+
+      if (!rawOcr) {
+        showToast('圖片中未讀出清晰文字，建議改用「手寫單 / 原況文字快貼」');
+      } else {
+        applyParsedTextToScan(rawOcr, '本機開源 OCR 辨識完成（免 API · 若有個別錯字可在上方文字框微調重算）');
+        showToast('✅ 本機拍照辨識完成！');
       }
-
-      const textOut = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const jsonStr = textOut.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-      const parsed = JSON.parse(jsonStr);
-
-      const matchedModel = parsed.detectedModel
-        ? (db.models.find((m) => m.title === parsed.detectedModel) || findBestModelByText(parsed.detectedModel))
-        : getModel(state.modelId === '__ALL__' ? db.models[0].id : state.modelId);
-      const matchedGrade = parsed.detectedGrade
-        ? (matchedModel.grades.includes(parsed.detectedGrade) ? parsed.detectedGrade : findBestGradeForModel(matchedModel, parsed.detectedGrade))
-        : '__ALL__';
-
-      scanState.modelId = matchedModel.id;
-      scanState.grade = matchedGrade;
-      scanState.competitorTotal = Number.isFinite(Number(parsed.competitorTotal)) && parsed.competitorTotal > 0 ? Math.round(Number(parsed.competitorTotal)) : null;
-      scanState.aiNotes = `${parsed.sourceType ? '【' + parsed.sourceType + '】' : ''}${parsed.notes || ''}`;
-      scanState.rows = (parsed.items || []).map((it, idx) => ({
-        id: 'ai_' + idx,
-        rawText: it.rawText || it.normalizedQuery || '',
-        query: it.normalizedQuery || it.rawText || '',
-        competitorPrice: Number.isFinite(Number(it.competitorPrice)) && it.competitorPrice > 0 ? Math.round(Number(it.competitorPrice)) : null,
-        isNonFactory: !!it.isNonFactory || isLikelyExternalAccessory(it.rawText || ''),
-        matchedItemId: '',
-        candidates: [],
-        checked: !it.isNonFactory,
-        reason: it.reason || ''
-      }));
-
-      rematchScanRows();
-      stEl.innerHTML = `<div class="callout ok">✅ AI 深度辨識完成！已比對本機 TOYOTA 資料庫並自動帶入必搭套件與 OE 標配檢核。</div>`;
-      renderScanResults();
     } catch (err) {
-      stEl.innerHTML = `<div class="callout warn"><strong>⚠️ AI 辨識失敗：</strong>${esc(err.message || err)}<br/><span style="font-size:11.5px;">請確認網路連線正常、API Key 正確未過期，或切換至「gemini-2.5-flash-lite」／「純離線貼字比價」分頁。</span></div>`;
+      progLabel.textContent = '⚠️ ' + (err.message || err);
+      showToast('OCR 辨識中斷，請改用原況文字快貼');
     } finally {
       btn.disabled = false;
-      btn.textContent = '🔍 開始 AI 深度識別與核算比價';
+      btn.textContent = '🔍 開始本機拍照辨識與核算（免 API）';
     }
   }
 
   function computeScanTotals() {
     const model = getModel(scanState.modelId);
     const grade = scanState.grade;
-    const mergedParts = new Map(); // itemId -> { item, role, sharedDeduped }
+    const mergedParts = new Map();
     let sharedWireDedupCount = 0;
-    let oeWarnings = [];
     let gpsAutoNotes = [];
     let checkedCount = 0;
 
@@ -3380,9 +3417,6 @@ ${modelCatalog}
       const item = model.items.find((x) => x.id === row.matchedItemId);
       if (!item) continue;
       checkedCount++;
-
-      const st = (grade !== '__ALL__' && item.g) ? item.g[grade] : 'ok';
-      if (st === 'OE') oeWarnings.push(item.name);
 
       const combo = resolveCombo(model, item, grade);
       if (combo.gpsAutoIncluded) gpsAutoNotes.push(item.name);
@@ -3403,7 +3437,6 @@ ${modelCatalog}
       else totalSp += p.item.sp;
     }
 
-    // Also collect OE warnings from unchecked OE rows so admin sees competitor padding!
     const allOeCaught = [];
     for (const row of scanState.rows) {
       if (!row.matchedItemId || row.matchedItemId === '__EXT__') continue;
@@ -3413,16 +3446,7 @@ ${modelCatalog}
       }
     }
 
-    return {
-      mergedParts: Array.from(mergedParts.values()),
-      totalMsrp,
-      totalSp,
-      missingSp,
-      checkedCount,
-      sharedWireDedupCount,
-      allOeCaught,
-      gpsAutoNotes
-    };
+    return { mergedParts: Array.from(mergedParts.values()), totalMsrp, totalSp, missingSp, checkedCount, sharedWireDedupCount, allOeCaught, gpsAutoNotes };
   }
 
   function renderScanResults() {
@@ -3431,7 +3455,6 @@ ${modelCatalog}
     resWrap.style.display = 'flex';
     footWrap.classList.remove('hidden');
 
-    // Populate model & grade dropdowns inside results
     const selM = $('#scan-res-model');
     selM.innerHTML = db.models.map((m) => `<option value="${esc(m.id)}">${esc(m.title)}</option>`).join('');
     selM.value = scanState.modelId;
@@ -3442,8 +3465,6 @@ ${modelCatalog}
     selG.value = scanState.grade;
 
     const totals = computeScanTotals();
-
-    // Summary Hero (Total-First + Competitor Diff)
     const compVal = scanState.competitorTotal;
     const diffVsSales = (compVal !== null && !totals.missingSp) ? (compVal - totals.totalSp) : null;
     const diffLabel = diffVsSales === null ? '輸入對方總價自動算差額'
@@ -3479,11 +3500,8 @@ ${modelCatalog}
       renderScanResults();
     });
 
-    // Smart Alerts (OE Trap Caught, GPS Added, Shared Wire, AI Notes)
     const alerts = [];
-    if (scanState.aiNotes) {
-      alerts.push(`<div class="callout info">📝 <strong>識別備註：</strong>${esc(scanState.aiNotes)}</div>`);
-    }
+    if (scanState.sourceNote) alerts.push(`<div class="callout info">📝 <strong>來源：</strong>${esc(scanState.sourceNote)}</div>`);
     if (totals.allOeCaught.length > 0) {
       alerts.push(`<div class="callout warn">🚨 <strong>抓到原廠已標配（OE）項目！</strong>在「${esc(scanState.grade)}」等級中，以下品項原廠已標配（已自動取消勾選以免重複計算）：<strong>${esc(totals.allOeCaught.join('、'))}</strong></div>`);
     }
@@ -3495,17 +3513,15 @@ ${modelCatalog}
     }
     $('#scan-alerts').innerHTML = alerts.join('');
 
-    // Item-by-Item Editable Audit List
     const listEl = $('#scan-items-list');
     if (scanState.rows.length === 0) {
-      listEl.innerHTML = `<div class="callout warn">未偵測到具體配件項目，請確認照片清晰或改以文字貼上再試一次。</div>`;
+      listEl.innerHTML = `<div class="callout warn">未偵測到具體配件項目，請微調文字或改以「原況文字快貼」再試一次。</div>`;
     } else {
       listEl.innerHTML = scanState.rows.map((row) => {
         const matched = (row.matchedItemId && row.matchedItemId !== '__EXT__')
           ? model.items.find((x) => x.id === row.matchedItemId) : null;
         const gradeSt = (matched && scanState.grade !== '__ALL__' && matched.g) ? matched.g[scanState.grade] : null;
         const combo = matched ? resolveCombo(model, matched, scanState.grade) : null;
-
         const isOe = gradeSt === 'OE';
         const isExt = !matched;
 
@@ -3516,7 +3532,6 @@ ${modelCatalog}
         if (combo && combo.gpsAutoIncluded) badges.push(`<span class="badge badge-gps">含 GPS 套件</span>`);
         if (row.competitorPrice) badges.push(`<span class="badge badge-cat num">對方寫 ${fmtMoney(row.competitorPrice)}</span>`);
 
-        // Candidate dropdown options (top candidates + option to mark external + full fallback if needed)
         const candIds = new Set(row.candidates.map((c) => c.item.id));
         const optHtml = [
           ...row.candidates.map((c) => `<option value="${esc(c.item.id)}" ${c.item.id === row.matchedItemId ? 'selected' : ''}>${esc(c.item.name)} (${esc(c.item.partNo || '-')})</option>`),
@@ -3530,7 +3545,7 @@ ${modelCatalog}
               <span>建議總計 <strong>${fmtMoney(combo.totalMsrp)}</strong></span>
               <span style="color:var(--brand);font-weight:800;">業代總計 ${combo.totalSp !== null ? fmtMoney(combo.totalSp) : '請致電查詢'}</span>
              </div>`
-          : `<div style="font-size:11.5px;color:var(--ink-3);">此項不在 TOYOTA 原廠／車美仕價格總表內，未計入上方總價（可由上方下拉選單手動指定對應原廠配件）。</div>`;
+          : `<div style="font-size:11.5px;color:var(--ink-3);">非 TOYOTA 原廠／車美仕總表項目，未計入上方總價（可手動改選對應品項）。</div>`;
 
         return `<div class="scan-res-item ${isOe ? 'is-oe' : ''} ${isExt ? 'is-ext' : ''}">
           <div class="scan-res-top">
@@ -3573,7 +3588,6 @@ ${modelCatalog}
     const totals = computeScanTotals();
     if (totals.mergedParts.length === 0) return;
 
-    // Switch main view to the recognized car model & grade cleanly
     state.modelId = model.id;
     state.grade = scanState.grade;
     state.category = '__ALL__';
@@ -3602,7 +3616,6 @@ ${modelCatalog}
     renderAll();
     showToast(`✅ 已將識別結果共 ${imported} 件匯入配件菜單！`);
   }
-
   // --- Event Binding ---
   function bindEvents() {
     // Unlock Form
@@ -3841,10 +3854,9 @@ ${modelCatalog}
     });
 
 
-    // Admin-Only Photo & Quote Recognition Events
+    // Admin-Only Zero-API Photo & Quote Recognition Events
     $('#btn-scan').addEventListener('click', () => {
       if (session.role !== 'admin') return;
-      renderAiKeyState();
       $('#scan-modal').classList.add('open');
     });
     $('#btn-close-scan').addEventListener('click', () => $('#scan-modal').classList.remove('open'));
@@ -3859,67 +3871,58 @@ ${modelCatalog}
       });
     });
 
-    $('#btn-save-key').addEventListener('click', () => {
-      const k = ($('#ai-api-key').value || '').trim();
-      const m = $('#ai-model-select').value;
-      if (!k) { showToast('請先貼上 API Key'); return; }
-      try {
-        localStorage.setItem(AI_KEY_STORAGE, k);
-        localStorage.setItem(AI_MODEL_STORAGE, m);
-      } catch (e) {}
-      renderAiKeyState();
-      showToast('✅ 免費 API Key 已儲存至本機');
-    });
-    $('#btn-clear-key').addEventListener('click', () => {
-      try { localStorage.removeItem(AI_KEY_STORAGE); } catch (e) {}
-      $('#ai-api-key').value = '';
-      renderAiKeyState();
-      showToast('已清除本機 API Key');
-    });
-    $('#btn-edit-key').addEventListener('click', () => {
-      $('#ai-key-panel').style.display = 'flex';
-    });
-
     $('#btn-take-photo').addEventListener('click', () => $('#inp-camera').click());
     $('#btn-pick-photo').addEventListener('click', () => $('#inp-gallery').click());
 
-    const handlePhotoPicked = async (file) => {
+    const handlePhotoPicked = (file) => {
       if (!file) return;
-      try {
-        const res = await compressImageToJpeg(file);
-        scanState.photoDataUrl = res.dataUrl;
-        scanState.photoBase64 = res.base64;
-        $('#scan-preview-img').src = res.dataUrl;
+      scanState.rawFile = file;
+      const reader = new FileReader();
+      reader.onload = () => {
+        $('#scan-preview-img').src = reader.result;
         $('#scan-preview-wrap').classList.remove('hidden');
-        $('#btn-run-ai-scan').classList.remove('hidden');
-        $('#scan-ai-status').style.display = 'none';
-      } catch (err) {
-        showToast('無法讀取此圖片：' + (err.message || err));
-      }
+        $('#btn-run-local-ocr').classList.remove('hidden');
+        $('#ocr-prog-wrap').style.display = 'none';
+      };
+      reader.readAsDataURL(file);
     };
     $('#inp-camera').addEventListener('change', (e) => { if (e.target.files[0]) handlePhotoPicked(e.target.files[0]); e.target.value = ''; });
     $('#inp-gallery').addEventListener('change', (e) => { if (e.target.files[0]) handlePhotoPicked(e.target.files[0]); e.target.value = ''; });
-    $('#btn-run-ai-scan').addEventListener('click', runGeminiVisionScan);
+    $('#btn-run-local-ocr').addEventListener('click', runLocalOcrOnPhoto);
+    $('#btn-recalc-ocr').addEventListener('click', () => {
+      const txt = ($('#ocr-raw-text').value || '').trim();
+      if (!txt) { showToast('文字內容為空'); return; }
+      applyParsedTextToScan(txt, '已依您微調後的 OCR 文字重新比對核算');
+      showToast('✅ 已重新核算總價！');
+    });
+
+    $('#btn-paste-and-scan').addEventListener('click', async () => {
+      try {
+        const clip = await navigator.clipboard.readText();
+        if (!clip || !clip.trim()) {
+          showToast('剪貼簿目前沒有文字，請先在相簿／LINE 複製文字');
+          return;
+        }
+        $('#offline-scan-text').value = clip.trim();
+        applyParsedTextToScan(clip, '手機剪貼簿／原況文字一鍵比對（免 API）');
+        showToast('✅ 已貼上並完成核算！');
+      } catch (e) {
+        $('#offline-scan-text').focus();
+        showToast('請長按下方輸入框選「貼上」或「掃描文字」，再按離線解析');
+      }
+    });
 
     $('#btn-demo-rav4').addEventListener('click', () => {
       $('#offline-scan-text').value = 'RAV4 HEV 旗艦\n1. 電子後視鏡\n2. JBL重低音\n3. 智慧型安全電控\n4. 3M極黑隔熱紙\n對方總價：65000';
     });
     $('#btn-demo-cc').addEventListener('click', () => {
-      $('#offline-scan-text').value = 'CC 尊爵\n1. AI智聯升級套件\n2. 盲點偵測\n3. 智慧型安全電控\n4. HUD抬頭顯示器\n對方總價：88000';
+      $('#offline-scan-text').value = 'CC 尊爵\n1. AI智聯升級套件\n2. 盲點偵測\n3. 智慧型安全電控\n4. LCM智慧型導航 TSS HUD\n對方總價：88000';
     });
 
     $('#btn-run-offline-scan').addEventListener('click', () => {
       const txt = ($('#offline-scan-text').value || '').trim();
       if (!txt) { showToast('請先貼上配件清單文字，或點上方測試範例！'); return; }
-      const parsed = parseOfflineQuoteText(txt);
-      if (!parsed) return;
-      scanState.modelId = parsed.model.id;
-      scanState.grade = parsed.grade;
-      scanState.competitorTotal = parsed.competitorTotal;
-      scanState.aiNotes = '離線智慧比對完成（已自動檢核 OE 原廠標配、必搭線材與 GPS 套件）';
-      scanState.rows = parsed.rows;
-      rematchScanRows();
-      renderScanResults();
+      applyParsedTextToScan(txt, '本機離線智慧比對（免 API · 已檢核 OE 原廠標配與必搭套件）');
       showToast('✅ 離線解析完成！');
     });
 
@@ -3935,7 +3938,6 @@ ${modelCatalog}
       renderScanResults();
     });
     $('#btn-import-scan-cart').addEventListener('click', importScanToQuoteCart);
-
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') $$('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
     });
