@@ -932,6 +932,60 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+
+  /* Personal Signature & LINE Menu Preview */
+  .sig-bar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .sig-bar-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sig-bar-row input { accent-color: var(--brand); margin: 0; }
+  .sig-edit-link {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brand);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 58%;
+    text-align: right;
+  }
+  .sig-edit-link:hover { text-decoration: underline; }
+  .line-preview-box {
+    background: #8CABD9;
+    padding: 12px;
+    border-radius: 12px;
+  }
+  body.dark .line-preview-box { background: #1E293B; }
+  .line-bubble {
+    background: #FFFFFF;
+    color: #14171F;
+    border-radius: 14px;
+    padding: 11px 13px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
   @media (max-width: 960px) {
     .app-shell { grid-template-columns: minmax(0, 1fr); padding: 10px 10px calc(92px + env(safe-area-inset-bottom, 0px)); }
     .quote-panel { display: none; }
@@ -1090,8 +1144,13 @@
     <div id="quote-summary-desktop" class="quote-summary-banner"></div>
     <div id="quote-body-desktop" class="quote-body"></div>
     <div class="quote-footer">
-      <div id="sales-ref-opt-d" class="copy-opt-row">
-        <label><input type="checkbox" id="chk-sales-with-msrp" checked /> 業代菜單附上建議售價對照</label>
+      <div class="sig-bar-row">
+        <label><input type="checkbox" id="chk-with-sig" checked /> 附個人簽名檔</label>
+        <button id="btn-open-sig-d" class="sig-edit-link" type="button">✍️ 設定簽名檔 ›</button>
+      </div>
+      <div id="sales-ref-opt-d" class="copy-opt-row" style="flex-direction:column;align-items:flex-start;gap:5px;">
+        <label><input type="checkbox" id="chk-sales-with-msrp" checked /> 業代價菜單附上建議售價對照</label>
+        <label><input type="checkbox" id="chk-sales-client-wording" checked /> 業代價菜單對客顯示「專案優惠價」</label>
       </div>
       <div id="copy-row-d" class="copy-btn-row">
         <button id="btn-copy-msrp" class="btn-solid" type="button">📋 複製建議售價菜單</button>
@@ -1145,9 +1204,14 @@
     </div>
     <div id="quote-summary-mobile" class="quote-summary-banner"></div>
     <div id="quote-body-mobile" class="modal-body" style="gap:0;padding-top:6px;padding-bottom:6px;"></div>
-    <div class="modal-foot" style="flex-direction:column;align-items:stretch;gap:9px;">
-      <div id="sales-ref-opt-m" class="copy-opt-row">
-        <label><input type="checkbox" id="chk-sales-with-msrp-m" checked /> 業代菜單附上建議售價對照</label>
+    <div class="modal-foot" style="flex-direction:column;align-items:stretch;gap:8px;">
+      <div class="sig-bar-row">
+        <label><input type="checkbox" id="chk-with-sig-m" checked /> 附個人簽名檔</label>
+        <button id="btn-open-sig-m" class="sig-edit-link" type="button">✍️ 設定簽名檔 ›</button>
+      </div>
+      <div id="sales-ref-opt-m" class="copy-opt-row" style="flex-direction:column;align-items:flex-start;gap:5px;">
+        <label><input type="checkbox" id="chk-sales-with-msrp-m" checked /> 業代價菜單附上建議售價對照</label>
+        <label><input type="checkbox" id="chk-sales-client-wording-m" checked /> 業代價菜單對客顯示「專案優惠價」</label>
       </div>
       <div id="copy-row-m" class="copy-btn-row">
         <button id="btn-copy-msrp-m" class="btn-solid" type="button">📋 複製建議售價菜單</button>
@@ -1158,6 +1222,60 @@
 </div>
 
 <!-- Admin-Only Console Modal (Never shown to standard users) -->
+<!-- Personal LINE Signature Settings Modal (Available to All Users & Admins) -->
+<div id="sig-modal" class="modal-backdrop" role="dialog" aria-modal="true" style="z-index:75;">
+  <div class="modal-box" style="max-width:540px;">
+    <div class="modal-head">
+      <div>
+        <h2 style="margin:0;font-size:16.5px;font-weight:800;">✍️ 業代個人 LINE 簽名檔設定</h2>
+        <div style="font-size:12px;color:var(--ink-3);margin-top:2px;">僅儲存在您的手機本機，複製「建議售價」或「業代價」LINE 菜單時自動帶入</div>
+      </div>
+      <button id="btn-close-sig" class="modal-close" type="button" aria-label="關閉">✕</button>
+    </div>
+    <div class="modal-body" style="gap:11px;">
+      <div class="dropdown-grid">
+        <div class="form-field">
+          <label for="sig-branch">營業所別</label>
+          <input id="sig-branch" class="form-input" type="text" placeholder="例：蘭揚汽車 宜蘭所" />
+        </div>
+        <div class="form-field">
+          <label for="sig-name">姓名與職稱</label>
+          <input id="sig-name" class="form-input" type="text" placeholder="例：王小明 銷售顧問" />
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="sig-phone">聯絡電話 / LINE ID</label>
+        <input id="sig-phone" class="form-input" type="text" placeholder="例：0912-345-678" />
+      </div>
+      <div class="form-field">
+        <label for="sig-greeting">親切開場白（選填，留空則不顯示開場）</label>
+        <input id="sig-greeting" class="form-input" type="text" placeholder="您好！以下是為您整理的 TOYOTA 新車配件報價明細：" />
+      </div>
+      <div class="form-field">
+        <label for="sig-closing">結尾補充說明（選填）</label>
+        <input id="sig-closing" class="form-input" type="text" placeholder="以上報價皆含稅與標準安裝，有任何問題歡迎隨時聯繫！" />
+      </div>
+
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <span class="block-title" style="margin:0;">📱 LINE 傳送效果即時預覽</span>
+          <div style="display:inline-flex;gap:4px;">
+            <button id="sig-prev-msrp" class="var-btn active" type="button" style="padding:3px 8px;font-size:11.5px;">建議售價版</button>
+            <button id="sig-prev-sales" class="var-btn" type="button" style="padding:3px 8px;font-size:11.5px;">業代價版</button>
+          </div>
+        </div>
+        <div class="line-preview-box">
+          <div id="sig-line-preview" class="line-bubble"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button id="btn-clear-sig" class="btn-outline" type="button" style="height:38px;color:var(--brand);border-color:var(--brand-border);">清空設定</button>
+      <button id="btn-save-sig" class="btn-solid" type="button" style="height:40px;padding:0 18px;">💾 儲存簽名檔</button>
+    </div>
+  </div>
+</div>
+
 <div id="admin-modal" class="modal-backdrop" role="dialog" aria-modal="true">
   <div class="modal-box">
     <div class="modal-head">
@@ -1236,6 +1354,7 @@
   const STORAGE_KEY = 'toyota_acc_pwa_db_v2';
   const SESSION_KEY = 'toyota_acc_pwa_session_v2';
   const PREF_KEY = 'toyota_acc_pwa_pref_v2';
+  const SIG_KEY = 'toyota_acc_pwa_sig_v1';
 
   const MODEL_ALIASES = {
     'CAMRY': ['camry', '凱美瑞'],
@@ -1292,6 +1411,16 @@
     darkMode: false,
     menuMode: 'msrp', // 'msrp' | 'sales'
     salesWithMsrp: true,
+    salesClientWording: true,
+    withSignature: true,
+    sigPreviewMode: 'msrp',
+    sig: {
+      branch: '',
+      name: '',
+      phone: '',
+      greeting: '您好！以下是為您整理的 TOYOTA 新車配件報價明細：',
+      closing: '以上報價皆含稅與標準安裝，有任何問題歡迎隨時聯繫！'
+    },
     cart: [],
     variantChoices: {}
   };
@@ -1460,9 +1589,46 @@
       localStorage.setItem(PREF_KEY, JSON.stringify({
         darkMode: state.darkMode,
         clientMode: state.clientMode,
-        salesWithMsrp: state.salesWithMsrp
+        salesWithMsrp: state.salesWithMsrp,
+        salesClientWording: state.salesClientWording,
+        withSignature: state.withSignature
       }));
     } catch (e) {}
+  }
+
+  function saveSignature() {
+    try { localStorage.setItem(SIG_KEY, JSON.stringify(state.sig)); } catch (e) {}
+  }
+
+  function loadSignature() {
+    try {
+      const raw = localStorage.getItem(SIG_KEY);
+      if (raw) {
+        const s = JSON.parse(raw);
+        state.sig = {
+          branch: s.branch || '',
+          name: s.name || '',
+          phone: s.phone || '',
+          greeting: s.greeting !== undefined ? s.greeting : '您好！以下是為您整理的 TOYOTA 新車配件報價明細：',
+          closing: s.closing !== undefined ? s.closing : '以上報價皆含稅與標準安裝，有任何問題歡迎隨時聯繫！'
+        };
+      }
+    } catch (e) {}
+  }
+
+  function hasCustomSig() {
+    return !!(state.sig.branch.trim() || state.sig.name.trim() || state.sig.phone.trim());
+  }
+
+  function updateSigBarLabels() {
+    const parts = [state.sig.branch.trim(), state.sig.name.trim()].filter(Boolean);
+    const label = parts.length > 0 ? `✍️ ${parts.join(' · ')} ✎` : '✍️ 設定簽名檔 ›';
+    $('#btn-open-sig-d').textContent = label;
+    $('#btn-open-sig-m').textContent = label;
+    $('#chk-with-sig').checked = state.withSignature;
+    $('#chk-with-sig-m').checked = state.withSignature;
+    $('#chk-sales-client-wording').checked = state.salesClientWording;
+    $('#chk-sales-client-wording-m').checked = state.salesClientWording;
   }
 
   function applyRoleVisibility() {
@@ -1503,9 +1669,13 @@
       }
       if (pref.clientMode) state.clientMode = true;
       if (typeof pref.salesWithMsrp === 'boolean') state.salesWithMsrp = pref.salesWithMsrp;
+      if (typeof pref.salesClientWording === 'boolean') state.salesClientWording = pref.salesClientWording;
+      if (typeof pref.withSignature === 'boolean') state.withSignature = pref.withSignature;
       $('#chk-sales-with-msrp').checked = state.salesWithMsrp;
       $('#chk-sales-with-msrp-m').checked = state.salesWithMsrp;
     } catch (e) {}
+    loadSignature();
+    updateSigBarLabels();
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -1578,6 +1748,7 @@
     $('#admin-modal').classList.remove('open');
     $('#quote-modal').classList.remove('open');
     $('#detail-modal').classList.remove('open');
+    $('#sig-modal').classList.remove('open');
     $('#pass-input').value = '';
     $('#lock-err').textContent = passRotated ? '通行碼已由管理者更新，請重新輸入最新通行碼。' : '';
     $('#lock-screen').classList.remove('hidden');
@@ -2294,6 +2465,7 @@
     $('#copy-row-d').style.gridTemplateColumns = state.clientMode ? '1fr' : '';
     $('#copy-row-m').style.gridTemplateColumns = state.clientMode ? '1fr' : '';
 
+    updateSigBarLabels();
     renderCartInto($('#quote-summary-desktop'), $('#quote-body-desktop'));
     renderCartInto($('#quote-summary-mobile'), $('#quote-body-mobile'));
 
@@ -2309,47 +2481,109 @@
     else $('#mqb-total').textContent = `業代 ${fmtMoney(totalSp)} / 建議 ${fmtMoney(totalMsrp)}`;
   }
 
-  function buildQuoteText(mode) {
+  function buildQuoteText(mode, sigOverride, useSampleIfEmpty) {
     // mode: 'msrp' | 'sales'
-    if (state.cart.length === 0) return '';
-    const { totalMsrp, totalSp, totalQty } = getCartTotals();
-    const modelsUsed = Array.from(new Set(state.cart.map((c) => c.modelTitle))).join('、');
+    const sig = sigOverride || state.sig;
+    const includeSig = sigOverride ? true : state.withSignature;
+    const useSample = useSampleIfEmpty && state.cart.length === 0;
+    if (!useSample && state.cart.length === 0) return '';
+
+    const items = useSample ? [
+      { modelTitle: 'RAV4 2026MY', qty: 1, item: { name: 'E-Mirror Pro', partNo: 'P76414200FMP', msrp: 27000, sp: 22000 } },
+      { modelTitle: 'RAV4 2026MY', qty: 1, item: { name: 'GPS超速警示升級套件', partNo: 'P76414200R', msrp: 4500, sp: 4000 } }
+    ] : state.cart;
+
+    let totalMsrp = 0, totalSp = 0, totalQty = 0;
+    for (const c of items) {
+      totalQty += c.qty;
+      if (c.item.msrp !== null && c.item.msrp !== undefined) totalMsrp += c.item.msrp * c.qty;
+      if (c.item.sp !== null && c.item.sp !== undefined) totalSp += c.item.sp * c.qty;
+    }
+
+    const modelsUsed = Array.from(new Set(items.map((c) => c.modelTitle))).join('、');
     const lines = [];
 
+    if (includeSig && sig.greeting && sig.greeting.trim()) {
+      lines.push(sig.greeting.trim());
+      lines.push('');
+    }
+
     if (mode === 'msrp') {
-      lines.push(`【TOYOTA 新車配件建議售價菜單】`);
+      lines.push(`【TOYOTA 新車配件報價菜單】`);
       lines.push(`車型：${modelsUsed}`);
       lines.push(`━━━━━━━━━━━━━━`);
       lines.push(`★ 搭配後總計（共 ${totalQty} 件，含稅）`);
       lines.push(`• 建議售價總計：${fmtMoney(totalMsrp)}`);
       lines.push(`━━━━━━━━━━━━━━`);
       lines.push(`【各分件明細】`);
-      state.cart.forEach((c, idx) => {
+      items.forEach((c, idx) => {
         const q = c.qty > 1 ? ` ×${c.qty}` : '';
         const msrpStr = fmtMoney(c.item.msrp !== null ? c.item.msrp * c.qty : null);
         lines.push(`${idx + 1}. ${c.item.name}${q}`);
         lines.push(`   件號：${c.item.partNo || '—'}｜建議售價 ${msrpStr}`);
       });
     } else {
-      lines.push(`【TOYOTA 新車配件業代價菜單】`);
+      const spLabel = state.salesClientWording ? '專案優惠價' : '業代價';
+      lines.push(state.salesClientWording ? `【TOYOTA 新車配件專案優惠菜單】` : `【TOYOTA 新車配件業代價菜單】`);
       lines.push(`車型：${modelsUsed}`);
       lines.push(`━━━━━━━━━━━━━━`);
       lines.push(`★ 搭配後總計（共 ${totalQty} 件，含稅）`);
-      lines.push(`• 業代價總計：${fmtMoney(totalSp)}`);
+      lines.push(`• ${spLabel}總計：${fmtMoney(totalSp)}`);
       if (state.salesWithMsrp) {
         lines.push(`• 建議售價對照：${fmtMoney(totalMsrp)}`);
       }
       lines.push(`━━━━━━━━━━━━━━`);
       lines.push(`【各分件明細】`);
-      state.cart.forEach((c, idx) => {
+      items.forEach((c, idx) => {
         const q = c.qty > 1 ? ` ×${c.qty}` : '';
         const spStr = fmtMoney(c.item.sp !== null ? c.item.sp * c.qty : null);
         const refStr = state.salesWithMsrp ? `（建議 ${fmtMoney(c.item.msrp !== null ? c.item.msrp * c.qty : null)}）` : '';
         lines.push(`${idx + 1}. ${c.item.name}${q}`);
-        lines.push(`   件號：${c.item.partNo || '—'}｜業代價 ${spStr}${refStr}`);
+        lines.push(`   件號：${c.item.partNo || '—'}｜${spLabel} ${spStr}${refStr}`);
       });
     }
+
+    if (includeSig) {
+      const closing = (sig.closing || '').trim();
+      const idLine = [sig.branch.trim(), sig.name.trim()].filter(Boolean).join('｜');
+      const phoneLine = (sig.phone || '').trim();
+      if (closing || idLine || phoneLine) {
+        lines.push('');
+        if (closing) lines.push(closing);
+        if (idLine || phoneLine) {
+          lines.push(`━━━━━━━━━━━━━━`);
+          if (idLine) lines.push(`👤 ${idLine}`);
+          if (phoneLine) lines.push(`📞 ${phoneLine}`);
+        }
+      }
+    }
     return lines.join('\n');
+  }
+
+  function renderSigModalPreview() {
+    const draft = {
+      branch: ($('#sig-branch').value || '').trim(),
+      name: ($('#sig-name').value || '').trim(),
+      phone: ($('#sig-phone').value || '').trim(),
+      greeting: ($('#sig-greeting').value || '').trim(),
+      closing: ($('#sig-closing').value || '').trim()
+    };
+    const mode = state.clientMode ? 'msrp' : state.sigPreviewMode;
+    $('#sig-prev-sales').classList.toggle('hidden', state.clientMode);
+    $('#sig-prev-msrp').classList.toggle('active', mode === 'msrp');
+    $('#sig-prev-sales').classList.toggle('active', mode === 'sales');
+    $('#sig-line-preview').textContent = buildQuoteText(mode, draft, true);
+  }
+
+  function openSigModal() {
+    $('#sig-branch').value = state.sig.branch;
+    $('#sig-name').value = state.sig.name;
+    $('#sig-phone').value = state.sig.phone;
+    $('#sig-greeting').value = state.sig.greeting;
+    $('#sig-closing').value = state.sig.closing;
+    state.sigPreviewMode = state.clientMode ? 'msrp' : state.menuMode;
+    renderSigModalPreview();
+    $('#sig-modal').classList.add('open');
   }
 
   async function copyMenu(mode) {
@@ -2365,7 +2599,8 @@
       document.execCommand('copy');
       ta.remove();
     }
-    showToast(mode === 'sales' ? '✅ 已複製「業代價菜單」' : '✅ 已複製「建議售價菜單（客戶版）」');
+    const sigTag = (state.withSignature && hasCustomSig()) ? '（已附個人簽名檔）' : '';
+    showToast(mode === 'sales' ? `✅ 已複製「業代價菜單」${sigTag}` : `✅ 已複製「建議售價菜單」${sigTag}`);
   }
 
   // --- Admin-Only Strict Offline XLSX Parser ---
@@ -2875,6 +3110,61 @@
     };
     $('#chk-sales-with-msrp').addEventListener('change', (e) => syncRefChk(e.target.checked));
     $('#chk-sales-with-msrp-m').addEventListener('change', (e) => syncRefChk(e.target.checked));
+    const syncSigChk = (val) => {
+      state.withSignature = val;
+      $('#chk-with-sig').checked = val;
+      $('#chk-with-sig-m').checked = val;
+      savePrefs();
+    };
+    $('#chk-with-sig').addEventListener('change', (e) => syncSigChk(e.target.checked));
+    $('#chk-with-sig-m').addEventListener('change', (e) => syncSigChk(e.target.checked));
+
+    const syncClientWordChk = (val) => {
+      state.salesClientWording = val;
+      $('#chk-sales-client-wording').checked = val;
+      $('#chk-sales-client-wording-m').checked = val;
+      savePrefs();
+    };
+    $('#chk-sales-client-wording').addEventListener('change', (e) => syncClientWordChk(e.target.checked));
+    $('#chk-sales-client-wording-m').addEventListener('change', (e) => syncClientWordChk(e.target.checked));
+
+    $('#btn-open-sig-d').addEventListener('click', openSigModal);
+    $('#btn-open-sig-m').addEventListener('click', openSigModal);
+    $('#btn-close-sig').addEventListener('click', () => $('#sig-modal').classList.remove('open'));
+    $('#sig-modal').addEventListener('click', (e) => { if (e.target === $('#sig-modal')) $('#sig-modal').classList.remove('open'); });
+    ['#sig-branch', '#sig-name', '#sig-phone', '#sig-greeting', '#sig-closing'].forEach((s) => {
+      $(s).addEventListener('input', renderSigModalPreview);
+    });
+    $('#sig-prev-msrp').addEventListener('click', () => { state.sigPreviewMode = 'msrp'; renderSigModalPreview(); });
+    $('#sig-prev-sales').addEventListener('click', () => { state.sigPreviewMode = 'sales'; renderSigModalPreview(); });
+    $('#btn-save-sig').addEventListener('click', () => {
+      state.sig = {
+        branch: ($('#sig-branch').value || '').trim(),
+        name: ($('#sig-name').value || '').trim(),
+        phone: ($('#sig-phone').value || '').trim(),
+        greeting: ($('#sig-greeting').value || '').trim(),
+        closing: ($('#sig-closing').value || '').trim()
+      };
+      state.withSignature = true;
+      saveSignature();
+      savePrefs();
+      updateSigBarLabels();
+      $('#sig-modal').classList.remove('open');
+      showToast('✅ 個人 LINE 簽名檔已儲存至本機！');
+    });
+    $('#btn-clear-sig').addEventListener('click', () => {
+      state.sig = { branch: '', name: '', phone: '', greeting: '', closing: '' };
+      saveSignature();
+      $('#sig-branch').value = '';
+      $('#sig-name').value = '';
+      $('#sig-phone').value = '';
+      $('#sig-greeting').value = '';
+      $('#sig-closing').value = '';
+      updateSigBarLabels();
+      renderSigModalPreview();
+      showToast('已清空個人簽名檔');
+    });
+
 
     const clearCart = () => { state.cart = []; renderCart(); renderItems(); showToast('已清空配件菜單'); };
     $('#btn-clear-cart').addEventListener('click', clearCart);
