@@ -1,4 +1,4 @@
-const CACHE_NAME = 'toyota-acc-pwa-v9';
+const CACHE_NAME = 'toyota-acc-pwa-v10';
 const CORE_ASSETS = [
   './',
   './index.html',
