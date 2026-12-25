@@ -2489,8 +2489,8 @@
     if (!useSample && state.cart.length === 0) return '';
 
     const items = useSample ? [
-      { modelTitle: 'RAV4 2026MY', qty: 1, item: { name: 'E-Mirror Pro', partNo: 'P76414200FMP', msrp: 27000, sp: 22000 } },
-      { modelTitle: 'RAV4 2026MY', qty: 1, item: { name: 'GPS超速警示升級套件', partNo: 'P76414200R', msrp: 4500, sp: 4000 } }
+      { modelTitle: '示範車型', qty: 1, item: { name: '示範配件 A（電子後視鏡）', partNo: 'DEMO-001', msrp: 20000, sp: 16000 } },
+      { modelTitle: '示範車型', qty: 1, item: { name: '示範配件 B（安全升級套件）', partNo: 'DEMO-002', msrp: 5000, sp: 4000 } }
     ] : state.cart;
 
     let totalMsrp = 0, totalSp = 0, totalQty = 0;
